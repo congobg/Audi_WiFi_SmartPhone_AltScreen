@@ -1,12 +1,10 @@
 # Installation
 
-> Draft. Steps with `[photo: ...]` still need a picture. The `SWDL_*.png` pictures are expected in the `Pictures` folder in the root of the repository.
-
 ## Before you start
 
 - Use the pack that matches the **train** (the software version) of your head unit. The update checks the train and refuses a pack that does not match. Do not force a pack onto another train.
 - You need an **SD card** (FAT32) and your car with the ignition on. Keep the car on a charger or the engine running during the update.
-- This is an addon: it keeps the stock software and links itself over it at every start. Only three files on the unit's flash are changed (see the [README](README.md#design-rule)). The mod can be removed completely with `uninstall`.
+- This is an addon: it keeps the stock software and links itself over it at every start. Only three files on the unit's flash are changed (see the [README](../README.md#design-rule)). The mod can be removed completely with `uninstall`.
 - After the first install, **every phone must forget the car in its Bluetooth list and pair again**, because phones cache the car's Bluetooth records and the CarPlay / Android Auto records are new.
 
 ### Which pack
@@ -45,7 +43,7 @@ SD card (root)
 
 Do not rename or move any of these files. Do not put the files inside another folder.
 
-Optional: a folder `flags/` next to `Smartphone.sh` (for example `scripts/final/flags/`) with empty files named after control files switches those options on at install (see [SETTINGS.md](docs/SETTINGS.md), "Advanced").
+Optional: a folder `flags/` next to `Smartphone.sh` (for example `scripts/final/flags/`) with empty files named after control files switches those options on at install (see [SETTINGS.md](SETTINGS.md), "Advanced").
 
 ---
 
@@ -55,35 +53,35 @@ Optional: a folder `flags/` next to `Smartphone.sh` (for example `scripts/final/
    [photo: SD slot]
 2. Open the **SW Update** menu of the head unit.
 
-   ![SW Update menu](Pictures/SWDL_Update.png)
+   ![SW Update menu](../Pictures/SWDL_Update.png)
 
 3. In **Media selection**, choose the slot with your card (**SD card 1** or **SD card 2**).
 
-   ![Media selection](Pictures/SWDL_Source.png)
+   ![Media selection](../Pictures/SWDL_Source.png)
 
 4. The unit reads the card and shows **Smartphone Addon** in the title. Choose **Standard**.
 
-   ![Standard or User-defined](Pictures/SWDL_Std.png)
+   ![Standard or User-defined](../Pictures/SWDL_Std.png)
 
 5. In the list of components, **Smartphone** must show **[Y]**. All the other components show [N/A], which is normal for an addon.
 
-   ![Component selection](Pictures/SWDL_Selection.png)
+   ![Component selection](../Pictures/SWDL_Selection.png)
 
 6. Scroll to the bottom of the list and choose **Start update**.
 
-   ![Start update](Pictures/SWDL_Start_1.png)
+   ![Start update](../Pictures/SWDL_Start_1.png)
 
 7. The unit warns that the update must not be cancelled. Choose **Start update** again and wait. Do not switch the ignition off and do not remove the card.
 
-   ![Confirm the update](Pictures/SWDL_Start_2.png)
+   ![Confirm the update](../Pictures/SWDL_Start_2.png)
 
 8. When the installation has finished, the **Device summary** is shown. Choose **Resume**.
 
-   ![Device summary: Resume](Pictures/SWDL_Resume.png)
+   ![Device summary: Resume](../Pictures/SWDL_Resume.png)
 
 9. The unit asks for a version compare with a diagnostic tester (**Start version compare**). Choose **Cancel version compare**. As the unit says, this stores an entry in the fault memory and restarts the system. The restart is what finishes the install. The fault entry can be cleared with a diagnostic tool.
 
-   ![Start version compare](Pictures/SWDL_SVM.png)
+   ![Start version compare](../Pictures/SWDL_SVM.png)
 
 10. After the restart, remove the SD card.
 
@@ -174,14 +172,14 @@ sh /mnt/ota/app/Smartphone.sh purge         # remove the prepared tree
 
    `/tmp/.sf_features` lists the active parts (for example `v3 altscreen rgi wcp aaw`). `check` should show the links, the processes and the control files without failures.
 
-2. Open the settings: **MENU → Settings → MMI settings → System maintenance → Smartphone** (see [SETTINGS.md](docs/SETTINGS.md)).
+2. Open the settings: **MENU → Settings → MMI settings → System maintenance → Smartphone** (see [SETTINGS.md](SETTINGS.md)).
    [photo: the Smartphone entry]
 
 3. On every phone, **forget the car** in the Bluetooth list and pair it again.
 
 4. Connect a phone. Wireless CarPlay and Android Auto start over Bluetooth and then run over the car's Wi-Fi.
 
-If something does not work, see [LOGGING.md](docs/LOGGING.md) and open a bug report.
+If something does not work, see [LOGGING.md](LOGGING.md) and open a bug report.
 
 ---
 
