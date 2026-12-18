@@ -16,6 +16,7 @@ It is **not** meant for resellers or for anyone selling installations or the fil
 
 ## Documentation
 
+- **[Installation](INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
 - **[Settings](docs/SETTINGS.md)**: every option on the Smartphone settings page, with values and what each one does.
 - **[Logging](docs/LOGGING.md)**: how to collect logs and send them with a bug report.
 
