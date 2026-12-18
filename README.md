@@ -14,6 +14,11 @@ This repository is for **enthusiasts** and for people who want to bring the info
  
 It is **not** meant for resellers or for anyone selling installations or the files. Resellers get **no support**, and bug reports from them are closed immediately once identified.
 
+## Documentation
+
+- **[Settings](docs/SETTINGS.md)**: every option on the Smartphone settings page, with values and what each one does.
+- **[Logging](docs/LOGGING.md)**: how to collect logs and send them with a bug report.
+
 ## Source
  
 The source code is not published. The reason is simple: too many resellers take community work and give nothing back to the community. I hope you understand. At later stage i could open it to people that are interested to support and have proven record. 
