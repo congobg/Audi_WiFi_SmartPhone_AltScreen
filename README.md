@@ -123,7 +123,7 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 | **[3638 (A4/A5/Q5/Q7)](Release/3638.zip?raw=true)** | MHI2Q_ER_AUG22_P3638 | Harman/QualComm (`mhi2q`) | Main QC test car; wireless CarPlay/AA, cluster map, RGI, menu, Handwrite recognition, RVC teardown fix, Satellite map overlay fix — confirmed in car |
 | **[5092 (A4/A5/Q5/Q7)](Release/5092.zip?raw=true)** | MHI2Q_ER_AUG22_P5092 | Harman/QualComm (`mhi2q`) |  Full feature set confirmed in car |
 | **[3346 (A4/A5/Q5/Q7)](Release/3346.zip?raw=true)** | MHI2_ER_AUG22_K3346 | Harman/nVidia (`mhi2`) | Full feature set confirmed in car |
-| **[5089 (A3)](Release/5092.zip?raw=true)** | MHI2_ER_AU37x_P5089 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car |
+| **[5089 (A3)](Release/5089.zip?raw=true)** | MHI2_ER_AU37x_P5089 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car |
 | **[4203 (A3)]((Release/4203.zip?raw=true))** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
 | **[2035 MHS2 (A4/A5/Q5)](Release/Manual_Install/2035.zip?raw=true)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **Manual install** for now, need to find time to test the installer. |
 
