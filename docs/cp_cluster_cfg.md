@@ -1,0 +1,227 @@
+# cp_cluster.cfg - CarPlay cluster tuning (v5.7 #123)
+
+`/mnt/ota/app/cp_cluster.cfg` is an optional text file. It tunes the CarPlay map on the virtual cockpit (VC) without a
+rebuild:
+- where the iPhone may put its own items (Apple's turn card, the ETA) in each VC view, the **safe areas**;
+- the animation when the View button switches the view;
+- which **scene** the iPhone draws on the cluster (the scene URLs).
+
+Without the file everything uses the built-in values below. **CarPlay only**: Android Auto does not read this file
+(section 10).
+
+Read by libcpproxy in `dio_manager` (the CarPlay receiver): `cluster_scene.c` (`cfg_load`) and `hook_server_info.c`
+(`cfg_area`). From 5.7 #123 (`5b2ace9`, tag `v5.7-123`), on every train with AltScreen: QC 3638, 5092; NVIDIA 3346,
+5089, 4203, 2035, 5088. Car-tested 18.12.2026 on an NVIDIA unit with the built-in values ("it works very good").
+
+---
+
+## 1. Format
+
+```
+# a comment
+key = value        # a comment after the value is fine too
+```
+
+- One `key = value` per line; the spaces around `=` may be left out. `#` starts a comment anywhere in a line.
+- Keys are lower case.
+- A key that is not in the file keeps its built-in value. If a key is in the file twice, the last line wins.
+- An unknown key or a bad value is skipped and logged (`not a known key, ignored`, `... ignored`). For a bad value the
+  built-in one is used.
+- Windows line ends are fine. A line is read up to ~400 characters.
+
+## 2. The keys - all of them
+
+| Key | Value | Built-in QC (3638, 5092) | Built-in NVIDIA (3346, A3, MHS2, Q2) | Used for |
+|---|---|---|---|---|
+| `wide` | `x y w h` | `328 60 780 330` | `328 90 780 320` | the safe area in the **wide view** (the full map) |
+| `small` | `x y w h` | `510 60 420 330` | `510 90 420 320` | the safe area in the **small view** (sport / classic) |
+| `view_anim_ms` | 0 - 5000 | `250` | `250` | how long (ms) the iPhone animates the move when the View button switches the view |
+| `url_left` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no` | same | the scene for Turn card position **Left** |
+| `url_centre` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no` | same | **Centre** |
+| `url_right` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no` | same | **Right**, and when no position was ever chosen |
+| `url_rgi` | URL | `maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=no&showSpeedLimit=no` | same | the scene with **Route guidance on cluster on** (map only - the car's own box shows the turn) |
+| `url_initial` | URL | `maps:/car/instrumentcluster` | same | the first scene the iPhone is given when it connects, with Route guidance on cluster off (the position's URL follows when the cluster picture starts) |
+
+Note that the key is spelled `url_centre`, not `url_center`.
+
+## 3. Safe areas: `wide`, `small`
+
+The cluster picture the iPhone draws is **1440 x 450** pixels on QC and **1440 x 454** on NVIDIA. `x y` is the
+top-left corner of the area, `w h` its size, all in those pixels. The map always fills the whole picture. The safe area
+is only where the iPhone places its own items: the turn card, the ETA and, for Apple Maps, the car's position.
+
+- **Wide view** (the full map): the built-in 780 px (x 328 - 1108) is LuKa's calibration. It keeps the card clear of
+  the VC's small gauges at both edges (x < 328 and x > 1112).
+- **Small view** (sport / classic): the VC shows only the middle of the picture, so the area stays in the middle
+  (x 510 - 930, as before #123).
+- **Checks:** four whole numbers; x and y at least 0; w and h at least 100; x + w at most 1440; y + h at most 450 (QC)
+  or 454 (NVIDIA). Anything else is refused and the built-in value is used. The log then says
+  `... does not fit the 1440x... picture (at least 100 x 100) - the default ...`.
+- **`wide` not in the file:** x 328, w 780, with y and h taken from `small` (from the file's `small` if it has one).
+- **With `cp_views_off`:** there is only one area, and it is `small`; `wide` is not used.
+- **How the phone lays the card out** (LuKa's decompile of iOS 26.6 / 27; it covers third-party apps such as
+  Google Maps and Waze - Apple Maps has its own layout code, not decompiled):
+  - a safe area about 500 px wide or more gets the side layouts: Left / Right put the card in a column at that edge
+    of the safe area;
+  - a narrower area gets the card in the middle;
+  - an area under ~500 px wide **and** under ~290 px high may get no card and no ETA at all (logged
+    `... is narrow and low - the phone may show no turn card / ETA`);
+  - the ETA needs a height over ~200 px.
+- **Keep the two centres apart:** don't give `wide` and `small` exactly the same centre x (x + w / 2). LuKa saw a
+  third-party card stay squeezed at one side after a switch when two areas shared a centre. The built-in centres are
+  718 (wide) and 720 (small).
+
+## 4. `view_anim_ms`
+
+The `animationDurationMillis` sent with each `updateViewArea` (the View button switching wide <-> small): 0 = jump,
+5000 at most. Built-in 250.
+
+## 5. Scene URLs: `url_left`, `url_centre`, `url_right`, `url_rgi`, `url_initial`
+
+Each URL must be one word: no spaces, no `#`, under 256 characters. The menu row Turn card position picks
+`url_left` / `url_centre` / `url_right`. Route guidance on cluster on uses `url_rgi`.
+
+What the iPhone reads in a cluster URL. This is from LuKa's decompile of iOS 26.6 and 27
+(`mib2q-carplay-rgi/docs/cluster-and-rgi/THIRD_PARTY_NAV_APPS.md`); **only the built-in URLs are car-tested here**.
+
+| Part | Values | Meaning |
+|---|---|---|
+| path | `maps:/car/instrumentcluster` | map + turn card + ETA |
+| | `maps:/car/instrumentcluster/map` | map only |
+| | `maps:/car/instrumentcluster/instructioncard` | card only - the iPhone makes no map window for it, so not useful here |
+| `showETA` | `yes` / `no` / `user` | the ETA platter (`user`: the iPhone's own setting); missing = no |
+| `showSpeedLimit` | `yes` / `no` | Apple's speed-limit sign on the cluster - **never tried on a car**; missing = no |
+| `showCompass` | `yes` / `no` | a compass - never tried on a car; missing = no |
+| `maneuverLayout` | `topAligned` / `leftAligned` / `rightAligned` | the card's place: centre-top / left column / right column; anything else (e.g. `no`) = the iPhone picks |
+
+- The key names inside the URL are case-sensitive (`showETA`, not `showeta`). Unknown keys are ignored. An unknown
+  path makes the iPhone refuse the whole URL (what the cluster then shows was not tried).
+- With the root path (map + cards) Apple Maps drew its card and ETA even with `showETA=no` (LuKa, 19.09). To hide the
+  card, use the `/map` path, as `url_rgi` does.
+- LuKa uses `maneuverLayout=topAligned` (not `no`) in his map-only URL: with `no` the iPhone may keep a side column
+  free even with no card drawn. If with Route guidance on cluster on the map ever looks pushed to one side in the
+  wide view, try his URL (example 9.5).
+
+## 6. When it takes effect
+
+| What | Read |
+|---|---|
+| `wide`, `small` | when the iPhone connects (its `/info` request) - each USB plug-in, each wireless session |
+| URLs, `view_anim_ms` | at each start of the cluster picture (each connection) |
+
+So after changing the file: **reconnect the iPhone** (USB: unplug and plug in; wireless: Bluetooth off / on on the
+iPhone; or reboot the MMI). Nothing is read in the middle of a session, except the View button's switch.
+
+## 7. Putting it on the unit
+
+- **From the shell:**
+  ```
+  echo "wide = 200 90 1040 320" > /mnt/ota/app/cp_cluster.cfg
+  echo "view_anim_ms = 400" >> /mnt/ota/app/cp_cluster.cfg
+  cat /mnt/ota/app/cp_cluster.cfg
+  ```
+- **From an SD card:** put `cp_cluster.cfg` (or `cp_cluster.cfg.txt`, handy on Windows) into a folder `flags` on the
+  card. `Smartphone.sh install` copies it, and so does `sh /mnt/ota/app/Smartphone.sh flags` without a reinstall
+  (prints `set   cp_cluster.cfg (n lines) - CarPlay cluster tuning ...`). Windows line ends are removed on the way.
+- **Remove:** `rm /mnt/ota/app/cp_cluster.cfg`, then reconnect - back to the built-in values.
+- `sh /mnt/ota/app/Smartphone.sh check` lists it with the other control files that are set.
+
+## 8. Checking what was used
+
+With `touch /mnt/ota/app/debug_hook` (a DEBUG_LOG=1 build), in `/tmp/libcpproxy.log`:
+
+| Command | Shows |
+|---|---|
+| `grep "cluster cfg" /tmp/libcpproxy.log` | what was read from the file, one line per key (`cluster cfg:   wide = 200 90 1040 320`) and the skipped ones; logged when the file changed |
+| `grep "view areas" /tmp/libcpproxy.log` | what the iPhone got, e.g. `CopyServerInfo: view areas wide (328,90 780x320), small (510,90 420x320); the phone starts in the wide one` (NVIDIA, built-in values, 18.12) |
+| `grep "cp_cluster.cfg" /tmp/libcpproxy.log` | an area refused (`does not fit`) or `narrow and low` |
+| `grep "updateViewArea" /tmp/libcpproxy.log` | each View-button switch sent to the iPhone (`... status=0` = taken) |
+| `cat /tmp/cp_view` | the VC's view the HMI reported (`wide` / `small`) |
+
+## 9. Examples
+
+### 9.1 The built-in values, written out (QC)
+```
+# CarPlay cluster - QC (3638, 5092): picture 1440 x 450
+wide  = 328 60 780 330
+small = 510 60 420 330
+view_anim_ms = 250
+url_left    = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no
+url_centre  = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no
+url_right   = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no
+url_rgi     = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=no&showSpeedLimit=no
+url_initial = maps:/car/instrumentcluster
+```
+
+### 9.2 The built-in values, written out (NVIDIA)
+```
+# CarPlay cluster - NVIDIA (3346, 5089, 4203, 2035, 5088): picture 1440 x 454
+wide  = 328 90 780 320
+small = 510 90 420 320
+view_anim_ms = 250
+url_left    = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no
+url_centre  = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no
+url_right   = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no
+url_rgi     = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=no&showSpeedLimit=no
+url_initial = maps:/car/instrumentcluster
+```
+
+### 9.3 The card even further out in the wide view
+```
+wide = 200 60 1040 330      # QC
+# wide = 200 90 1040 320    # NVIDIA
+```
+Look out for the card ending up under a VC gauge at the edge; step back towards 328 / 780 if it does.
+
+### 9.4 Apple's speed-limit sign (not tried on a car)
+To get it in every card position, all three URLs need it:
+```
+url_left   = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=yes
+url_centre = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=yes
+url_right  = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=yes
+```
+
+### 9.5 Route guidance on cluster on: LuKa's map-only URL
+```
+url_rgi = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no
+```
+
+### 9.6 A slower switch between the views
+```
+view_anim_ms = 600
+```
+
+## 10. Android Auto
+
+`cp_cluster.cfg` is read only by the CarPlay side; Android Auto's cluster runs in `gal` (libaaproxy) and does not read
+it. What Android Auto has:
+
+- **`/mnt/ota/app/aa_cluster720.cfg`.** It is read only for **wireless** Android Auto, where the cluster is offered at
+  1280 x 720; a USB session (1080p) uses the built-in values.
+  - Format: lines `key = number`.
+  - Keys: `density`, `margin_w`, `margin_h`, `safe_w`, `safe_h`.
+  - Built-in values: density 142 (0 = the main display's), margin_w 0, margin_h 328 (the phone's picture cropped to
+    1280 x 392), and a safe box of 311 x 311.
+  - Log: `grep "720p cluster" /tmp/libaaproxy.log` (QC) or `grep "wireless session" /tmp/libaaproxy.log` (NVIDIA).
+- **The safe box is always in the middle.** It is 350 x 350 in the 1440 x 440 picture (USB), or 311 x 311 at 720p,
+  and on NVIDIA it is shifted 40 px down (35 at 720p). Only its size can be set, so there is no left / right.
+- **No turn card position, no View-button switch.** The AA cluster protocol has no `maneuverLayout`: Google Maps lays
+  out its cluster itself. A new safe box in the middle of a session would need a UiConfig update. Upstream found
+  that changing the AA cluster's theme that way drops the AA session about 2 s later, so a per-view box could only be
+  fixed when the phone connects.
+- **Other AA switches:**
+  - `aa_cluster.daynight`: the AA cluster follows the MMI's day / night (read at connect);
+  - `aa_cluster_720_off`: 1080p over Wi-Fi too (the phone then refuses the cluster);
+  - `aa_kf_off`: no automatic keyframe requests.
+
+## 11. Related files
+
+| File | Effect |
+|---|---|
+| `/mnt/ota/app/cp_views_off` | one view area as before #123 (the `small` area), no `updateViewArea`. Use it if the cluster stays black at connect |
+| `/mnt/ota/app/cp_kf_off` | no automatic keyframe requests on the CarPlay cluster |
+| `/tmp/cp_view` | written by the HMI (AltScreen.jar) on each View-button press: `wide` / `small`; no file = small. The 3346 writes it only after the first press after a boot |
+| Smartphone menu -> Turn card position | picks `url_left` / `url_centre` / `url_right` |
+| Smartphone menu -> Route guidance on cluster | on: `url_rgi` |
+
+More: `claude/test_cluster_views.md` (car test part 20), `claude/issue_log_v57.md` (#123), `docs\FIXES.md` 5.7 #123.

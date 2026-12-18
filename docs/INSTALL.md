@@ -188,7 +188,8 @@ If something does not work, see [LOGGING.md](LOGGING.md) and open a bug report.
 | What | How |
 |---|---|
 | Off for one boot, nothing removed | create `/mnt/ota/app/.sf_disable` and restart; delete the file to switch it on again |
-| Off without telnet | put a file named `sf_disable` on an SD card or USB stick and start the unit with it inserted |
-| Remove the mod | `sh /mnt/ota/app/Smartphone.sh uninstall`, then reboot. Add `purge` to remove the prepared files as well. |
+| Off without telnet | put a file named `sf_disable` on an SD card or USB stick and start the unit with it inserted, on next boot mod will not start |
+| On without telnet (after it was disabled) | put a file named `sf_enable` on an SD card or USB stick and start the unit with it inserted, on next boot mod will start |
+| Remove the mod | `sh /mnt/ota/app/Smartphone.sh uninstall`, then reboot. Add `purge` to remove the prepared files as well. Or use the [SD_UNINSTALL](../Release/SD_UNINSTALL.zip?raw=true) |
 
 `uninstall` puts back the stock boot hook, the firewall files, the USB rule, the Wi-Fi driver and the display manager library. A firmware update also removes the mod's changes.

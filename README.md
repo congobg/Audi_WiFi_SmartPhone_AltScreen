@@ -1,8 +1,13 @@
 # Audi_WiFi_SmartPhone_AltScreen
 
+### ⚠️ Warning
+**If you have installed any other mod on this head unit and you are not sure it was fully uninstalled, do not install this one.**
+Mods that touch the same files (boot hooks, `lsd.sh`, the display manager, the Wi-Fi driver) can conflict and leave the unit in a bad state.
+Remove the other mod completely first, or leave this one alone.
+
 **Project smartphone screens (CarPlay / Android Auto) over Wi‑Fi onto the Audi virtual cockpit — an "altscreen" with touch input and handwriting recognition.**
 
-MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5 v5.7 (tag v5.7-120)
+MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5 v5.8 (tag v5.8-130)
 
 A hook pack for the stock **MHI2Q** (QualComm), **MHI2** (nVidia) and **MHS2** (nVidia) head units in Audi vehicles that extends the factory CarPlay / Android Auto stack with wireless projection, a second display rendered on the virtual cockpit, route guidance on the VC and HUD, MMI touchpad control of the phone screen, and handwriting on the phone keyboard.
 
@@ -123,15 +128,19 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 | **[3638 (A4/A5/Q5/Q7)](Release/3638.zip?raw=true)** | MHI2Q_ER_AUG22_P3638 | Harman/QualComm (`mhi2q`) | Main QC test car; wireless CarPlay/AA, cluster map, RGI, menu, Handwrite recognition, RVC teardown fix, Satellite map overlay fix — confirmed in car |
 | **[5092 (A4/A5/Q5/Q7)](Release/5092.zip?raw=true)** | MHI2Q_ER_AUG22_P5092 | Harman/QualComm (`mhi2q`) |  Full feature set confirmed in car |
 | **[3346 (A4/A5/Q5/Q7)](Release/3346.zip?raw=true)** | MHI2_ER_AUG22_K3346 | Harman/nVidia (`mhi2`) | Full feature set confirmed in car |
+| **[5088 (Q2)](Release/5088.zip?raw=true)** | MHI2_ER_AU276_P5088 | Harman/nVidia (`mhi2`) | Q2; full feature set in car |
 | **[5089 (A3)](Release/5089.zip?raw=true)** | MHI2_ER_AU37x_P5089 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car |
 | **[4203 (A3)]((Release/4203.zip?raw=true))** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
 | **[2035 MHS2 (A4/A5/Q5)](Release/Manual_Install/2035.zip?raw=true)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **Manual install** for now, need to find time to test the installer. |
+
+**Uninstaller** -> [Here](Release/SD_UNINSTALL.zip?raw=true)
 
 ## Roadmap
 
 - **AltScreen over MOST to the semi virtual cockpit (MHS2 P2035)** — the MHS2 has a semi VC fed over the MOST bus rather than a full virtual cockpit, so the cluster map has to be carried to the instrument cluster over MOST. Planned, not started.
 - **Other systems support** - planned to add TT to the support list but that might take time as MIB3 is next
 - **HWR** support for Andorid Auto
+- **TT** support
 - Hide apple keyboard while HRW is used
 - Stability fixes as issues are discovered. Daily use on MHI2Q 3638.
 - Adapt Luka Spatial audio once i get amp so i can veriry my merge is working. I dont recommend parts of both projects at the same time.
@@ -140,15 +149,26 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 
 The mod ships with a full host and car test. As of 16.12.2026:
 
-| Test list | Items |
-| --- | --- |
-| 5092 — console keys & touch cursor (part 1) | **33** |
-| 5092 — handwriting, double tap, AA cursor (part 2) | **57** |
-| A3 (5089 / 4203) — cursor, D-pad, handwriting, AA | **25** |
-| Settings-list entry (all four trains) | **12** |
-| **Recent-feature car tests, total** | **127** |
-| Comprehensive AAuto-WiFi regression list (train coverage ✅ / 🧪) | **56 sections** |
-| `mhi2q_hook` `AltScreen.sh check` on 5092 (2026-11-14 full pack) | **102 OK, 0 warn, 0 fail** |
+| Test list | Items | Car status (18.12.2026 19:32) |
+| --- | --- | --- |
+| 5092 / 3638: console keys and touch cursor (parts 1–4) | **25** | ✅ 14.12 |
+| 5092: handwriting, double tap, ring, Android Auto ring, `cursortest write` (parts 10–12, #99–#106) | **42** | ✅ 15.12 (some rows not reported one by one) |
+| 3638: everything the 5092 got (part 13, #99–#109) | **34** | ✅ 15.12 |
+| Any train: identification, Cursor mode without the part, `patchdm` at install (parts 15–17, #112 / #113 / #115) | **9** | 🧪 open |
+| 3346: ring window, ring daemon, touchpad ring, Android Auto keys and touch (parts 6–9) | **86** | ✅ 14.–15.12 (still open: the AA bottom tap and X6) |
+| A3 (5089 / 4203): ring, double tap, handwriting (14a–14c) | **19** | ✅ 17.12 |
+| A3: console keys, Android Auto touchpad, the `cursor_ring` switch (14d, 14e, 14g) | **13** | ✅ 18.12 |
+| Smartphone in the Settings list (#117–#119) | **12** | 🟡 6 OK (S1, S2, S5, S6, S9, S11), 6 not reported |
+| VC wide view safe area, `cp_cluster.cfg` (#123) | **8** | ✅ 18.12 on an NVIDIA train; QC still open |
+| Q2 P5088 (#122) | **9** | 🧪 open |
+| Late card off switch and uninstall card (#124) | **8** | ✅ 18.12 |
+| Install refuses next to another mod (#125) | **7** | ✅ 18.12 |
+| Ring layer: black CarPlay without a VC (#126) | **6** | ✅ 18.12 (A3 5089); R6 on the 3346 / Q2 still open |
+| ETC right key, Logging checkboxes, `sf_enable` (#127–#130) | **10** | ✅ 18.12 |
+| **Car test lists, total** | **288** | **25 with no car result yet** |
+| Coverage table in the reference (38 features × 3638 / 5092 / 3346 / A3 5089) | **152 cells** | ✅ 100 · 🧪 43 · — 9 (per train: 3638 24 / 12, 5092 24 / 14, 3346 29 / 4, A3 23 / 13) |
+| Old full regression list (`claude/test_list.md`) | **98 items, 56 checklist entries** | Last updated 06.12 (v5.4, before the merge); 4 entries ticked; its licence items are obsolete since 5.7 #52 |
+| `AltScreen.sh check` on the 5092 (14.11.2026 full pack) | **102 OK, 0 warn, 0 fail** | No newer full count; the script is `Smartphone.sh check` since 5.7 |
 
 Along the way I discovered many edge cases (cold starts with the cable in, switching between USB and Wi‑Fi, phones plugged in during a wireless session, firmware differences between trains, and more) and addressed them as they appeared. Testing was done on real cars, but it is possible that I have missed something. If you find a problem, please **open a bug report** in the Issues tab with your head unit and train, the phone model and OS version, what you did, and the logs (**Smartphone → Logging → "Copy logs to SD card**").
 
@@ -209,4 +229,4 @@ See `LICENSE` for third-party credits (notably **LuKa**'s CarPlay patch, the tou
 
 ## Status
 
-Public release — v5.7
+Public release — v5.8
