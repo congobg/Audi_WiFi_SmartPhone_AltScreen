@@ -24,6 +24,7 @@ It is **not** meant for resellers or for anyone selling installations or the fil
 - **[Installation](docs/INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
 - **[Settings](docs/SETTINGS.md)**: every option on the Smartphone settings page, with values and what each one does.
 - **[Logging](docs/LOGGING.md)**: how to collect logs and send them with a bug report.
+- **[Changelog](docs/ChangeLog.md)**: history of the most significant changes.
 
 ## Source
  
@@ -171,27 +172,6 @@ The mod ships with a full host and car test. As of 16.12.2026:
 | `AltScreen.sh check` on the 5092 (14.11.2026 full pack) | **102 OK, 0 warn, 0 fail** | No newer full count; the script is `Smartphone.sh check` since 5.7 |
 
 Along the way I discovered many edge cases (cold starts with the cable in, switching between USB and Wi‑Fi, phones plugged in during a wireless session, firmware differences between trains, and more) and addressed them as they appeared. Testing was done on real cars, but it is possible that I have missed something. If you find a problem, please **open a bug report** in the Issues tab with your head unit and train, the phone model and OS version, what you did, and the logs (**Smartphone → Logging → "Copy logs to SD card**").
-
----
-
-## Changelog: 5.8 #2 – #10 (18–19.12.2026)
-
-### MHS2 (2035) install card
-- you can install with SD card now, no need of telnet or UART to unit
-### Data connection note
-- New menu row: Smartphone → **Data connection note**
-  - **Default:** the stock note
-  - **Off:** no note for any device
-  - **Off for phones:** no note while only CarPlay / Android Auto phones are on the Wi-Fi (the behaviour before)
-- All 26 languages; takes effect at once.
-
-### Cluster safe area (CarPlay and Android Auto)
-- CarPlay, route guidance on the cluster on: the map is centred in the wide view, no ETA.
-- Per-car values shipped with the pack: `cp_cluster.car.cfg` (CarPlay) and `aa_cluster720.car.cfg` (wireless Android Auto). Order: your file in `/mnt/ota/app`, then the car's file, then the built-in values.
-- A3:
-  - CarPlay: `wide = 328 90 780 290` (the ETA row 30 px higher)
-  - Android Auto over Wi-Fi: `safe_h = 270` (the ETA just above the VC's bottom bar)
-- Android Auto (NVIDIA): a shorter cluster safe box, so the ETA is no longer under the VC's bottom bar; new `safe_y` key for the box's top.
 
 ---
 
