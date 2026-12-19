@@ -7,7 +7,7 @@ Remove the other mod completely first, or leave this one alone.
 
 **Project smartphone screens (CarPlay / Android Auto) over Wi‑Fi onto the Audi virtual cockpit — an "altscreen" with touch input and handwriting recognition.**
 
-MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5 v5.8 (tag v5.8-130)
+MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5 v5.8.1 (tag v5.8-10)
 
 A hook pack for the stock **MHI2Q** (QualComm), **MHI2** (nVidia) and **MHS2** (nVidia) head units in Audi vehicles that extends the factory CarPlay / Android Auto stack with wireless projection, a second display rendered on the virtual cockpit, route guidance on the VC and HUD, MMI touchpad control of the phone screen, and handwriting on the phone keyboard.
 
@@ -131,7 +131,7 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 | **[5088 (Q2)](Release/5088.zip?raw=true)** | MHI2_ER_AU276_P5088 | Harman/nVidia (`mhi2`) | Q2; full feature set in car |
 | **[5089 (A3)](Release/5089.zip?raw=true)** | MHI2_ER_AU37x_P5089 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car |
 | **[4203 (A3)]((Release/4203.zip?raw=true))** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
-| **[2035 MHS2 (A4/A5/Q5)](Release/Manual_Install/2035.zip?raw=true)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **Manual install** for now, need to find time to test the installer. |
+| **[2035 MHS2 (A4/A5/Q5)](Release/2035.zip?raw=true)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **SD install** added, [manual install here](Release/Manual_Install/2035.zip?raw=true). |
 
 **Uninstaller** -> [Here](Release/SD_UNINSTALL.zip?raw=true)
 
@@ -171,6 +171,27 @@ The mod ships with a full host and car test. As of 16.12.2026:
 | `AltScreen.sh check` on the 5092 (14.11.2026 full pack) | **102 OK, 0 warn, 0 fail** | No newer full count; the script is `Smartphone.sh check` since 5.7 |
 
 Along the way I discovered many edge cases (cold starts with the cable in, switching between USB and Wi‑Fi, phones plugged in during a wireless session, firmware differences between trains, and more) and addressed them as they appeared. Testing was done on real cars, but it is possible that I have missed something. If you find a problem, please **open a bug report** in the Issues tab with your head unit and train, the phone model and OS version, what you did, and the logs (**Smartphone → Logging → "Copy logs to SD card**").
+
+---
+
+## Changelog: 5.8 #2 – #10 (18–19.12.2026)
+
+### MHS2 (2035) install card
+- you can install with SD card now, no need of telnet or UART to unit
+### Data connection note
+- New menu row: Smartphone → **Data connection note**
+  - **Default:** the stock note
+  - **Off:** no note for any device
+  - **Off for phones:** no note while only CarPlay / Android Auto phones are on the Wi-Fi (the behaviour before)
+- All 26 languages; takes effect at once.
+
+### Cluster safe area (CarPlay and Android Auto)
+- CarPlay, route guidance on the cluster on: the map is centred in the wide view, no ETA.
+- Per-car values shipped with the pack: `cp_cluster.car.cfg` (CarPlay) and `aa_cluster720.car.cfg` (wireless Android Auto). Order: your file in `/mnt/ota/app`, then the car's file, then the built-in values.
+- A3:
+  - CarPlay: `wide = 328 90 780 290` (the ETA row 30 px higher)
+  - Android Auto over Wi-Fi: `safe_h = 270` (the ETA just above the VC's bottom bar)
+- Android Auto (NVIDIA): a shorter cluster safe box, so the ETA is no longer under the VC's bottom bar; new `safe_y` key for the box's top.
 
 ---
 
@@ -229,4 +250,4 @@ See `LICENSE` for third-party credits (notably **LuKa**'s CarPlay patch, the tou
 
 ## Status
 
-Public release — v5.8
+Public release — v5.8.1

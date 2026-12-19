@@ -9,6 +9,28 @@ rebuild:
 Without the file everything uses the built-in values below. **CarPlay only**: Android Auto does not read this file
 (section 10).
 
+**The car's file (5.8 #5).** The pack also carries the car model's values: `/mnt/ota/wcp/cp_cluster.car.cfg`, the
+same format. **One file is read, never both:**
+1. `/mnt/ota/app/cp_cluster.cfg` when it is there - yours, whole (the car's file is not read then);
+2. else the car's file from the pack;
+3. else the built-in values.
+
+The car's files are in the repository: `mhi2\cluster\<car>.cfg` (NVIDIA) and `mhi2q\cluster\<car>.cfg` (QC); the train's
+`CLUSTER=` in `train.cfg` picks one:
+
+| Car file | Trains | Values |
+|---|---|---|
+| `A3.cfg` (NVIDIA) | 5089, 4203 | `wide = 328 90 780 290` - the ETA row 30 px higher (car 19.12) |
+| `A4.cfg` (NVIDIA) | 3346 | none yet (the built-in ones) |
+| `A4.cfg` (QC) | 3638, 5092 | none yet |
+| `Q2.cfg` (NVIDIA) | 5088 | none yet |
+| `default.cfg` (NVIDIA) | 2035 (MHS2, the car not known) | none |
+
+To tune a car: copy its file to `/mnt/ota/app/cp_cluster.cfg` and edit the copy (`cp /mnt/ota/wcp/cp_cluster.car.cfg
+/mnt/ota/app/cp_cluster.cfg`), reconnect; `rm /mnt/ota/app/cp_cluster.cfg` = back to the car's values. Values that
+work for a car go into its file in the repository and ship with the next build. Which file was read:
+`grep "cluster cfg: /" /tmp/libcpproxy.log` -> `(the car's values, from the pack)` or `(yours - the car's ... not read)`.
+
 Read by libcpproxy in `dio_manager` (the CarPlay receiver): `cluster_scene.c` (`cfg_load`) and `hook_server_info.c`
 (`cfg_area`). From 5.7 #123 (`5b2ace9`, tag `v5.7-123`), on every train with AltScreen: QC 3638, 5092; NVIDIA 3346,
 5089, 4203, 2035, 5088. Car-tested 18.12.2026 on an NVIDIA unit with the built-in values ("it works very good").
@@ -39,7 +61,7 @@ key = value        # a comment after the value is fine too
 | `url_left` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no` | same | the scene for Turn card position **Left** |
 | `url_centre` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no` | same | **Centre** |
 | `url_right` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no` | same | **Right**, and when no position was ever chosen |
-| `url_rgi` | URL | `maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=no&showSpeedLimit=no` | same | the scene with **Route guidance on cluster on** (map only - the car's own box shows the turn) |
+| `url_rgi` | URL | `maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no` (5.8 #4; before: `maneuverLayout=no`) | same | the scene with **Route guidance on cluster on** (map only - the car's own box shows the turn; no ETA) |
 | `url_initial` | URL | `maps:/car/instrumentcluster` | same | the first scene the iPhone is given when it connects, with Route guidance on cluster off (the position's URL follows when the cluster picture starts) |
 
 Note that the key is spelled `url_centre`, not `url_center`.
@@ -67,6 +89,10 @@ is only where the iPhone places its own items: the turn card, the ETA and, for A
   - an area under ~500 px wide **and** under ~290 px high may get no card and no ETA at all (logged
     `... is narrow and low - the phone may show no turn card / ETA`);
   - the ETA needs a height over ~200 px.
+- **The ETA row sits at the bottom of the safe area** (the turn card at its top with Centre). To lift the ETA, make
+  the area lower (`h` smaller, `y` kept): the ETA moves up by the same amount, the map's car by half (the iPhone
+  centres it in the area). Keep `h` at 200 or more (the ETA needs it), and the small view at 290 or more (it is only
+  420 px wide). Asked 19.12 (A3, wide view: the ETA on the VC's bottom bar) - example 9.7.
 - **Keep the two centres apart:** don't give `wide` and `small` exactly the same centre x (x + w / 2). LuKa saw a
   third-party card stay squeezed at one side after a switch when two areas shared a centre. The built-in centres are
   718 (wide) and 720 (small).
@@ -98,9 +124,10 @@ What the iPhone reads in a cluster URL. This is from LuKa's decompile of iOS 26.
   path makes the iPhone refuse the whole URL (what the cluster then shows was not tried).
 - With the root path (map + cards) Apple Maps drew its card and ETA even with `showETA=no` (LuKa, 19.09). To hide the
   card, use the `/map` path, as `url_rgi` does.
-- LuKa uses `maneuverLayout=topAligned` (not `no`) in his map-only URL: with `no` the iPhone may keep a side column
-  free even with no card drawn. If with Route guidance on cluster on the map ever looks pushed to one side in the
-  wide view, try his URL (example 9.5).
+- `url_rgi` has `maneuverLayout=topAligned` from 5.8 #4 (LuKa's map-only URL). With `no` the iPhone picks the layout
+  from the safe area's width and in the wide view (780 px) kept a side column free with no card in it: car 19.12 (A3,
+  Waze, RGI on) the map's car sat left of the middle, the small view was centred. `topAligned` takes no width - centred
+  in both views (tried first with `url_rgi` in this file: "this centered it"). The URL before: example 9.5.
 
 ## 6. When it takes effect
 
@@ -123,7 +150,8 @@ iPhone; or reboot the MMI). Nothing is read in the middle of a session, except t
 - **From an SD card:** put `cp_cluster.cfg` (or `cp_cluster.cfg.txt`, handy on Windows) into a folder `flags` on the
   card. `Smartphone.sh install` copies it, and so does `sh /mnt/ota/app/Smartphone.sh flags` without a reinstall
   (prints `set   cp_cluster.cfg (n lines) - CarPlay cluster tuning ...`). Windows line ends are removed on the way.
-- **Remove:** `rm /mnt/ota/app/cp_cluster.cfg`, then reconnect - back to the built-in values.
+- **Remove:** `rm /mnt/ota/app/cp_cluster.cfg`, then reconnect - back to the car's values (from 5.8 #5; before: the
+  built-in values).
 - `sh /mnt/ota/app/Smartphone.sh check` lists it with the other control files that are set.
 
 ## 8. Checking what was used
@@ -149,7 +177,7 @@ view_anim_ms = 250
 url_left    = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no
 url_centre  = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no
 url_right   = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no
-url_rgi     = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=no&showSpeedLimit=no
+url_rgi     = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no
 url_initial = maps:/car/instrumentcluster
 ```
 
@@ -162,7 +190,7 @@ view_anim_ms = 250
 url_left    = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no
 url_centre  = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no
 url_right   = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no
-url_rgi     = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=no&showSpeedLimit=no
+url_rgi     = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no
 url_initial = maps:/car/instrumentcluster
 ```
 
@@ -181,15 +209,28 @@ url_centre = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&s
 url_right  = maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=yes
 ```
 
-### 9.5 Route guidance on cluster on: LuKa's map-only URL
+### 9.5 Route guidance on cluster on: the URL before 5.8 #4
+LuKa's map-only URL (`topAligned`) is built in from 5.8 #4. The old one, if ever wanted back (in the wide view it
+leaves the map's car left of the middle while RGI is on):
 ```
-url_rgi = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no
+url_rgi = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=no&showSpeedLimit=no
 ```
+On a build before 5.8 #4 the fix is the other way round: `url_rgi = maps:/car/instrumentcluster/map?showETA=no&maneuverLayout=topAligned&showSpeedLimit=no`.
 
 ### 9.6 A slower switch between the views
 ```
 view_anim_ms = 600
 ```
+
+### 9.7 The ETA row higher (RGI off)
+From 5.8 #5 the A3's car file has the NVIDIA line below (car-tested 19.12). The ETA sits at the safe area's bottom: NVIDIA's wide view ends at y 410 of 454 (44 px free; the VC's bottom bar is
+about 55 px), QC's at 390 of 450. 30 px higher:
+```
+wide = 328 90 780 290       # NVIDIA (3346, A3, MHS2, Q2)
+# wide = 328 60 780 300     # QC (3638, 5092)
+# small = 510 90 420 290    # NVIDIA sport / classic view, if needed there too (not lower)
+```
+Reconnect the phone (the areas are read at its connection). `grep "view areas" /tmp/libcpproxy.log` shows what it got.
 
 ## 10. Android Auto
 
@@ -198,13 +239,30 @@ it. What Android Auto has:
 
 - **`/mnt/ota/app/aa_cluster720.cfg`.** It is read only for **wireless** Android Auto, where the cluster is offered at
   1280 x 720; a USB session (1080p) uses the built-in values.
+  - **The car's file (5.8 #6), as CarPlay's:** the pack carries `/mnt/ota/wcp/aa_cluster720.car.cfg` (repository:
+    `mhi2\cluster\<car>.aa.cfg`, `mhi2q\cluster\<car>.aa.cfg`, the same `CLUSTER=` as CarPlay). One file is read,
+    never both: `aa_cluster720.cfg` when it is there (whole), else the car's, else the built-in values. No car has AA
+    values yet, except (5.8 #7) A3: `safe_h = 270` (car 19.12 "looks ok"; 200 = the ETA ~60 px higher, 100 = mid-screen).
+    Found on the A3 (Google Maps, Wi-Fi): `safe_w = 1000` moves the turn card to the right of the box; `safe_w = 100`
+    keeps it centred but too narrow for its text. To tune: `cp /mnt/ota/wcp/aa_cluster720.car.cfg
+    /mnt/ota/app/aa_cluster720.cfg`, edit, reconnect wireless AA. Log: NVIDIA `grep "wireless session"
+    /tmp/libaaproxy.log` ends `(aa_cluster720.cfg)` or `(the car's aa_cluster720.car.cfg)`; QC
+    `grep "720p cluster" /tmp/libaaproxy.log` -> `720p cluster: the values of <file>`.
   - Format: lines `key = number`.
-  - Keys: `density`, `margin_w`, `margin_h`, `safe_w`, `safe_h`.
+  - Keys: `density`, `margin_w`, `margin_h`, `safe_w`, `safe_h`, and on NVIDIA (5.8 #2) `safe_y` - the safe box's top
+    edge in the 1280 x (720 - margin_h) picture, -1 = centred.
   - Built-in values: density 142 (0 = the main display's), margin_w 0, margin_h 328 (the phone's picture cropped to
-    1280 x 392), and a safe box of 311 x 311.
+    1280 x 392), and a safe box of 311 x 311 (NVIDIA from 5.8 #2: 311 x 262 at y 75).
   - Log: `grep "720p cluster" /tmp/libaaproxy.log` (QC) or `grep "wireless session" /tmp/libaaproxy.log` (NVIDIA).
-- **The safe box is always in the middle.** It is 350 x 350 in the 1440 x 440 picture (USB), or 311 x 311 at 720p,
-  and on NVIDIA it is shifted 40 px down (35 at 720p). Only its size can be set, so there is no left / right.
+- **The safe box (5.8 #2).** Google Maps puts its turn card at the box's top and its ETA at the box's bottom.
+  - NVIDIA (3346, A3, MHS2, Q2): centred across; its **top at 85** in the 1440 x 440 picture (USB) / **75** at 720p, its
+    height **295 / 262** - the bottom 60 / 55 px stay free for the VC's own bottom bar (altitude, street, compass).
+    Before 5.8 #2 it was 350 x 350 / 311 x 311, centred and pushed 40 / 35 px down: its bottom 5 / 6 px above the
+    picture's end, the ETA under the VC's bar (car 18.12). Over Wi-Fi `safe_y` / `safe_h` move it (the bottom =
+    `safe_y + safe_h`); over USB the built-in values only.
+  - QC (3638, 5092): 350 x 350 / 311 x 311 centred (45 / 40 px free at the bottom); only its size can be set.
+  - Log (`debug_hook`, NVIDIA): `grep "cluster safe box" /tmp/libaaproxy.log` -> `... picture 1280x392, top 75 bottom 55
+    left 484 right 484`.
 - **No turn card position, no View-button switch.** The AA cluster protocol has no `maneuverLayout`: Google Maps lays
   out its cluster itself. A new safe box in the middle of a session would need a UiConfig update. Upstream found
   that changing the AA cluster's theme that way drops the AA session about 2 s later, so a per-view box could only be
