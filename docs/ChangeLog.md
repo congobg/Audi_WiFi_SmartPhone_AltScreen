@@ -1,3 +1,29 @@
+## Changes – 20.12.2026
+
+### Privacy option for "Copy logs to SD card"
+- New checkbox **Copy without private data** in Smartphone → Logging, just above "Copy logs to SD card" (unticked by default).
+- When ticked, private data is replaced with `[REDACTED: … | privacy]` as the logs are copied, so it is never written to the card:
+  - names of paired phones, the car's Wi-Fi name and passphrase
+  - MAC / IP addresses, serial numbers and other device IDs, phone numbers
+  - locations, routes and destinations, now-playing info, call and contact data
+- Files that are not text (core dumps, images, binary traces) are left out; compressed reports are unpacked and filtered.
+- `index.txt` on the card lists what was done to each file.
+- Times, process IDs, versions and menu settings are kept, so the logs stay useful for troubleshooting.
+
+### Wireless CarPlay: sound stays on CarPlay when the iPhone is plugged into USB
+- With **Phone plugged into USB → Stay on Wi-Fi**, plugging the iPhone in during wireless CarPlay no longer moves the sound to the iPhone's USB audio ("Dock Connector").
+- Wireless CarPlay and its music keep playing; picking the USB iPhone in the MMI still switches to USB CarPlay as before.
+- Known limit: an iPhone already plugged in when wireless CarPlay starts is not covered yet.
+
+### US firmware support
+#### Experimental support head units (trains)
+| Pack | Train | Platform | Status |
+| --- | --- | --- | --- |
+| **[3347 (A4/A5/Q5/Q7)](Experimental/3347.zip?raw=true)** | MHI2_US_AUG22_K3347 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+| **[5087 (A4/A5/Q5/Q7)](Experimental/5087.zip?raw=true)** | MHI2Q_US_AUG22_P5087 | Harman/QualComm (`mhi2q`) | Not tested in car, only build tests |
+| **[5107 (A3)]((Experimental/5107.zip?raw=true))** | MHI2_US_AU37x_P5107 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+
+
 ## Changelog: 5.8 #2 – #10 (18–19.12.2026)
 
 ### MHS2 (2035) install card

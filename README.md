@@ -22,6 +22,7 @@ It is **not** meant for resellers or for anyone selling installations or the fil
 ## Documentation
 
 - **[Installation](docs/INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
+- **[Connect for the first time](docs/FIRST_CONNECTION.md)**: basic instructions what to do after you installed this mod.
 - **[Settings](docs/SETTINGS.md)**: every option on the Smartphone settings page, with values and what each one does.
 - **[Logging](docs/LOGGING.md)**: how to collect logs and send them with a bug report.
 - **[Changelog](docs/ChangeLog.md)**: history of the most significant changes.
@@ -133,6 +134,13 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 | **[5089 (A3)](Release/5089.zip?raw=true)** | MHI2_ER_AU37x_P5089 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car |
 | **[4203 (A3)]((Release/4203.zip?raw=true))** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
 | **[2035 MHS2 (A4/A5/Q5)](Release/2035.zip?raw=true)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **SD install** added, [manual install here](Release/Manual_Install/2035.zip?raw=true). |
+
+## Experimental support head units (trains)
+| Pack | Train | Platform | Status |
+| --- | --- | --- | --- |
+| **[3347 (A4/A5/Q5/Q7)](Experimental/3347.zip?raw=true)** | MHI2_US_AUG22_K3347 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+| **[5087 (A4/A5/Q5/Q7)](Experimental/5087.zip?raw=true)** | MHI2Q_US_AUG22_P5087 | Harman/QualComm (`mhi2q`) | Not tested in car, only build tests |
+| **[5107 (A3)]((Experimental/5107.zip?raw=true))** | MHI2_US_AU37x_P5107 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
 
 **Uninstaller** -> [Here](Release/SD_UNINSTALL.zip?raw=true)
 
