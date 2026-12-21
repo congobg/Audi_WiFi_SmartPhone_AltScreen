@@ -19,6 +19,20 @@ This repository is for **enthusiasts** and for people who want to bring the info
  
 It is **not** meant for resellers or for anyone selling installations or the files. Resellers get **no support**, and bug reports from them are closed immediately once identified.
 
+### ⚠️ Before installing: start from stock software
+
+If other AltScreen, Wi-Fi or similar modules were installed on your unit before, **please reinstall the original MMI software first** and only then install this mod.
+
+Leftovers from earlier mods cause many of the problems people report. Unfortunately I don't have the time to track down every one of them.
+
+All my testing is done on **completely stock software**:
+- no patches on the MMI
+- FEC activated with BB06, so the RCC isn't patched either
+
+Starting from a clean, stock install is the best way to make sure the mod works as expected. It also lets me reproduce and fix any real bugs you report.
+
+Thank you for understanding! 🙏
+
 ## Documentation
 
 - **[Installation](docs/INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
