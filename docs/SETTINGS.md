@@ -46,6 +46,7 @@ Notes that apply to the whole page:
 | **Wireless CarPlay** | Default phone only / Default phone first / All phones | Which iPhone gets wireless CarPlay. *Only*: just the default phone (set in the car's Bluetooth menu). *First*: the default phone has priority and the others can follow. *All phones*: every paired iPhone (the default). | at the next connection |
 | **CarPlay off on the iPhone** | Keep the choice / Forget the phone | What happens when you switch CarPlay off for this car on the iPhone. *Keep*: the saved phone stays selected. *Forget*: the phone is removed from the saved choice. Default: Keep. | at once |
 | **Phone plugged into USB** | Move to USB / Stay on Wi-Fi | What a phone does when you plug it in during a wireless session. *Move to USB*: the session moves to the cable (the default). *Stay on Wi-Fi*: the wireless session goes on, and you can pick the USB phone from the list to move to it. | at once |
+| **Data connection note** | Default / Off / Off for phones | The stock note "Data service is not available ..." that comes when a device is on the car's Wi-Fi and the data connection has an error. *Default*: the stock note. *Off*: no note for any device. *Off for phones* (the default): no note while only CarPlay / Android Auto phones are on the Wi-Fi. | at once |
 
 When *Stay on Wi-Fi* is chosen and a USB iPhone is plugged in that the MMI has not seen before, the MMI asks which one to use.
 
@@ -92,7 +93,18 @@ How it behaves:
 
 ![Smartphone page, Logging entry](../Pictures/SETTINGS_SmartPhone_Logging.png)
 
-A sub-page with checkboxes for the log files and a **Copy logs to SD card** button. It is described step by step in [LOGGING.md](LOGGING.md).
+A sub-page with checkboxes for the log files, **Copy without private data** and a **Copy logs to SD card** button. It is described step by step in [LOGGING.md](LOGGING.md).
+
+| Row | Values | What it does | Applies |
+|---|---|---|---|
+| **Copy without private data** | on / off | When ticked, the copy replaces private data with `[REDACTED: … \| privacy]` on the way to the card: phone names, the car's Wi-Fi name and passphrase, MAC / IP addresses, serial numbers and device IDs, phone numbers, locations and destinations, now-playing and call data. Files that are not text are left out. Default: off. | at the next copy |
+| **Copy logs to SD card** | – | Copies the logs to `Smartphone_logs/<date>/` on the SD card or USB stick. | at once |
+
+---
+
+## About
+
+The last row of the Smartphone page opens **About**: the version of the installed pack, a note that this mod is free software, where to get it, contact and credits. The lines are read-only.
 
 ---
 
@@ -117,6 +129,8 @@ Each setting is stored as a small file in `/mnt/ota/app` on the unit (or in the 
 | Handwriting on the keyboard | `cursor_handwriting` |
 | Console keys | `key_<key>_<action>`, where `<key>` is `menu`, `nav`, `media`, `tel` or `radio` and `<action>` is `home`, `maps`, `nowplaying` or `phone`; no file = Off |
 | Hold key for car function | off → `key_hold_off` |
+| Data connection note | Default → `hotspot_note`; Off → `hotspot_note_off`; Off for phones → no file |
+| Copy without private data | on → `copy_logs_private` |
 
 To switch the Smartphone entry under Settings off (Connection manager → Options → Smartphone stays), create `/mnt/ota/app/menu_settings_off` and restart.
 

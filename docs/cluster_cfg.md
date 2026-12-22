@@ -20,9 +20,9 @@ The car's files are in the repository: `mhi2\cluster\<car>.cfg` (NVIDIA) and `mh
 
 | Car file | Trains | Values |
 |---|---|---|
-| `A3.cfg` (NVIDIA) | 5089, 4203 | `wide = 328 90 780 290` - the ETA row 30 px higher (car 19.12) |
-| `A4.cfg` (NVIDIA) | 3346 | none yet (the built-in ones) |
-| `A4.cfg` (QC) | 3638, 5092 | none yet |
+| `A3.cfg` (NVIDIA) | 5089, 5107, 4203, 1622 | `wide = 328 90 780 290` - the ETA row 30 px higher (car 19.12) |
+| `A4.cfg` (NVIDIA) | 3346, 3347 | none yet (the built-in ones) |
+| `A4.cfg` (QC) | 3638, 5092, 5087 | `wide = 328 60 780 300` (5.8 #25), `small = 510 60 420 300` (5.8 #26) - the ETA row 30 px higher in both views (car 22.12, 3638) |
 | `Q2.cfg` (NVIDIA) | 5088 | none yet |
 | `default.cfg` (NVIDIA) | 2035 (MHS2, the car not known) | none |
 
@@ -58,6 +58,7 @@ key = value        # a comment after the value is fine too
 | `wide` | `x y w h` | `328 60 780 330` | `328 90 780 320` | the safe area in the **wide view** (the full map) |
 | `small` | `x y w h` | `510 60 420 330` | `510 90 420 320` | the safe area in the **small view** (sport / classic) |
 | `view_anim_ms` | 0 - 5000 | `250` | `250` | how long (ms) the iPhone animates the move when the View button switches the view |
+| `fps` | 1 - 60 | not set: `30` (the main display's maxFPS, cloned) | same | 5.8 #11: the cluster's frame rate the iPhone is offered (`maxFPS` in `/info`); NVIDIA: vidcp's stream rate too. For tests above 30 |
 | `url_left` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=leftAligned&showSpeedLimit=no` | same | the scene for Turn card position **Left** |
 | `url_centre` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=topAligned&showSpeedLimit=no` | same | **Centre** |
 | `url_right` | URL | `maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned&showSpeedLimit=no` | same | **Right**, and when no position was ever chosen |
@@ -128,12 +129,15 @@ What the iPhone reads in a cluster URL. This is from LuKa's decompile of iOS 26.
   from the safe area's width and in the wide view (780 px) kept a side column free with no card in it: car 19.12 (A3,
   Waze, RGI on) the map's car sat left of the middle, the small view was centred. `topAligned` takes no width - centred
   in both views (tried first with `url_rgi` in this file: "this centered it"). The URL before: example 9.5.
+- **Centre with Apple Maps: no ETA** (car 22.12.2026, A4 QC; Left / Right show it; seen before 5.8 #25 / #26, so not
+  the safe areas). The phone takes the Centre URL (`scene: showUI rgi=0 card=centre ... status=0`) with `showETA=yes`,
+  as Left / Right - Apple Maps' own centre layout leaves the ETA out. Waze showed it in Centre (A3, 19.12).
 
 ## 6. When it takes effect
 
 | What | Read |
 |---|---|
-| `wide`, `small` | when the iPhone connects (its `/info` request) - each USB plug-in, each wireless session |
+| `wide`, `small`, `fps` | when the iPhone connects (its `/info` request) - each USB plug-in, each wireless session (NVIDIA: vidcp takes `fps` when dio_manager starts - also once per connection) |
 | URLs, `view_anim_ms` | at each start of the cluster picture (each connection) |
 
 So after changing the file: **reconnect the iPhone** (USB: unplug and plug in; wireless: Bluetooth off / on on the
@@ -161,6 +165,7 @@ With `touch /mnt/ota/app/debug_hook` (a DEBUG_LOG=1 build), in `/tmp/libcpproxy.
 | Command | Shows |
 |---|---|
 | `grep "cluster cfg" /tmp/libcpproxy.log` | what was read from the file, one line per key (`cluster cfg:   wide = 200 90 1040 320`) and the skipped ones; logged when the file changed |
+| `grep "fps" /tmp/libcpproxy.log` | 5.8 #11: `cluster cfg:   fps = 60`, `CopyServerInfo: cluster maxFPS 60 (cluster cfg fps)`, NVIDIA `presenter_start: vidcp stream rate 60 fps`; NVIDIA `grep StreamConfigure /tmp/vidcp.log` -> `@ 60.00fps`. The rate the phone really sends: `grep "presenter: sent" /tmp/libcpproxy.log` twice, 10 s apart |
 | `grep "view areas" /tmp/libcpproxy.log` | what the iPhone got, e.g. `CopyServerInfo: view areas wide (328,90 780x320), small (510,90 420x320); the phone starts in the wide one` (NVIDIA, built-in values, 18.12) |
 | `grep "cp_cluster.cfg" /tmp/libcpproxy.log` | an area refused (`does not fit`) or `narrow and low` |
 | `grep "updateViewArea" /tmp/libcpproxy.log` | each View-button switch sent to the iPhone (`... status=0` = taken) |
@@ -223,14 +228,25 @@ view_anim_ms = 600
 ```
 
 ### 9.7 The ETA row higher (RGI off)
-From 5.8 #5 the A3's car file has the NVIDIA line below (car-tested 19.12). The ETA sits at the safe area's bottom: NVIDIA's wide view ends at y 410 of 454 (44 px free; the VC's bottom bar is
+From 5.8 #5 the A3's car file has the NVIDIA line below (car-tested 19.12); from 5.8 #25 / #26 the QC A4's car file has
+the two QC lines (car 22.12, 3638). The ETA sits at the safe area's bottom: NVIDIA's wide view ends at y 410 of 454 (44 px free; the VC's bottom bar is
 about 55 px), QC's at 390 of 450. 30 px higher:
 ```
 wide = 328 90 780 290       # NVIDIA (3346, A3, MHS2, Q2)
-# wide = 328 60 780 300     # QC (3638, 5092)
+# wide = 328 60 780 300     # QC (3638, 5092, 5087)
+# small = 510 60 420 300    # QC sport / classic view (car 22.12: in sport the ETA sat low too)
 # small = 510 90 420 290    # NVIDIA sport / classic view, if needed there too (not lower)
 ```
 Reconnect the phone (the areas are read at its connection). `grep "view areas" /tmp/libcpproxy.log` shows what it got.
+
+### 9.8 A frame rate above 30 (test, 5.8 #11)
+Keep the car's safe areas - copy its file first (one file is read, never both), then add the rate:
+```
+cp /mnt/ota/wcp/cp_cluster.car.cfg /mnt/ota/app/cp_cluster.cfg
+echo "fps = 60" >> /mnt/ota/app/cp_cluster.cfg
+```
+Reconnect the iPhone. Android Auto (wireless): the same with `aa_cluster720.car.cfg` -> `/mnt/ota/app/aa_cluster720.cfg`,
+`fps = 60`, reconnect. Back to 30: delete the `fps` line.
 
 ## 10. Android Auto
 
@@ -251,6 +267,9 @@ it. What Android Auto has:
   - Format: lines `key = number`.
   - Keys: `density`, `margin_w`, `margin_h`, `safe_w`, `safe_h`, and on NVIDIA (5.8 #2) `safe_y` - the safe box's top
     edge in the 1280 x (720 - margin_h) picture, -1 = centred.
+  - `fps` (5.8 #11): `30` or `60` - Android Auto knows only these two (anything else ignored, logged); the cluster's
+    frame rate asked of the phone; NVIDIA: vidaa's stream rate too. Not set: 30 as before. Log: NVIDIA `wireless
+    session: cluster at 60 fps (...)` and `cluster advertises: ... fps=1` (1 = 60, 2 = 30); QC `720p cluster: fps = 60 (...)`.
   - Built-in values: density 142 (0 = the main display's), margin_w 0, margin_h 328 (the phone's picture cropped to
     1280 x 392), and a safe box of 311 x 311 (NVIDIA from 5.8 #2: 311 x 262 at y 75).
   - Log: `grep "720p cluster" /tmp/libaaproxy.log` (QC) or `grep "wireless session" /tmp/libaaproxy.log` (NVIDIA).

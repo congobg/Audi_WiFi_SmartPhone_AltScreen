@@ -7,7 +7,7 @@ Remove the other mod completely first, or leave this one alone.
 
 **Project smartphone screens (CarPlay / Android Auto) over Wi‑Fi onto the Audi virtual cockpit — an "altscreen" with touch input and handwriting recognition.**
 
-MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5 v5.8.1 (tag v5.8-10)
+MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5 v5.8.2 (tag v5.8-27)
 
 A hook pack for the stock **MHI2Q** (QualComm), **MHI2** (nVidia) and **MHS2** (nVidia) head units in Audi vehicles that extends the factory CarPlay / Android Auto stack with wireless projection, a second display rendered on the virtual cockpit, route guidance on the VC and HUD, MMI touchpad control of the phone screen, and handwriting on the phone keyboard.
 
@@ -33,7 +33,7 @@ Starting from a clean, stock install is the best way to make sure the mod works 
 
 Thank you for understanding! 🙏
 
-## Documentation
+## 📖 Documentation
 
 - **[Installation](docs/INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
 - **[Connect for the first time](docs/FIRST_CONNECTION.md)**: basic instructions what to do after you installed this mod.
@@ -41,7 +41,7 @@ Thank you for understanding! 🙏
 - **[Logging](docs/LOGGING.md)**: how to collect logs and send them with a bug report.
 - **[Changelog](docs/ChangeLog.md)**: history of the most significant changes.
 
-## Source
+## 📦 Source
  
 The source code is not published. The reason is simple: too many resellers take community work and give nothing back to the community. I hope you understand. At later stage i could open it to people that are interested to support and have proven record. 
  
@@ -87,6 +87,10 @@ Settings list — the Smartphone row
 
 Opened from Settings
 
+## Support for Color FIS
+Added support for A4/A5/Q5 color fis
+
+![Color FIS](Pictures/Color_FIS.jpg)
 ---
 
 ## Main functions
@@ -108,11 +112,11 @@ Opened from Settings
 
 ## Additional functions
 
-### Handwriting on the keyboard
+### ✍️ Handwriting on the MMI touchpad
 
 Menu row (off by default). While CarPlay's keyboard is open, the MMI touchpad becomes a handwriting pad — the MMI's own recognizer. The strokes are drawn as **ink** on the phone screen (white, dark rim, in a square in the middle). A letter's ink fades when it is typed; a scribble fades after \~2 s. A **knob flick** shows the cursor ring for direct key selection (knob press / double tap types the key under it); the next flick returns to handwriting. Available for CarPlay; Android Auto handwriting on the backlog.
 
-### Touch cursor over CarPlay and Android Auto
+### 👆 Touch cursor over CarPlay and Android Auto
 
 ![CarPlay](Pictures/eink_Shadowq.gif)![AAuto](Pictures/aauto_touch.gif)
 
@@ -123,21 +127,21 @@ Touchpad mode **Cursor**: a ring on the phone screen follows one finger on the M
 - **D-pad** mode (default): one finger on the pad moves the CarPlay/AA focus (left/right like the knob, up/down between rows).
 - **Double tap to click** (optional): a quick double tap on the pad clicks at the ring.
 
-### Console keys
+### 🕹️ Console keys
 
 A short press of MENU / NAV / MEDIA / TEL / RADIO opens a chosen CarPlay/AA destination (Off / CarPlay Home / Maps / Now Playing / Phone). "Hold key for car function" keeps the stock function on a long press. MENU is remapped only on the CarPlay/AA screen.
 
-### Turn preview
+### ↪️ Turn preview
 
 "Always the next turn" / "Straight arrow while the turn is far" / "Box closed until near"; when "near" starts (Early / Medium / Late).
 
-### Logging page & Copy logs to SD
+### 💾 Logging page & Copy logs to SD
 
 A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copies every log, `sloginfo`, system logs and cores to `<card>/Smartphone_logs/<date>/`.
 
 ---
 
-## Supported head units (trains)
+## ✅ Supported head units (trains)
 
 | Pack | Train | Platform | Status |
 | --- | --- | --- | --- |
@@ -146,10 +150,10 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 | **[3346 (A4/A5/Q5/Q7)](Release/3346.zip?raw=true)** | MHI2_ER_AUG22_K3346 | Harman/nVidia (`mhi2`) | Full feature set confirmed in car |
 | **[5088 (Q2)](Release/5088.zip?raw=true)** | MHI2_ER_AU276_P5088 | Harman/nVidia (`mhi2`) | Q2; full feature set in car |
 | **[5089 (A3)](Release/5089.zip?raw=true)** | MHI2_ER_AU37x_P5089 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car |
-| **[4203 (A3)]((Release/4203.zip?raw=true))** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
+| **[4203 (A3)]((Release/4203.zip?raw=true))** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |**
 | **[2035 MHS2 (A4/A5/Q5)](Release/2035.zip?raw=true)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **SD install** added, [manual install here](Release/Manual_Install/2035.zip?raw=true). |
 
-## Experimental support head units (trains)
+## 🚧 Experimental support head units (trains)
 | Pack | Train | Platform | Status |
 | --- | --- | --- | --- |
 | **[3347 (A4/A5/Q5/Q7)](Experimental/3347.zip?raw=true)** | MHI2_US_AUG22_K3347 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
@@ -158,7 +162,13 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 
 **Uninstaller** -> [Here](Release/SD_UNINSTALL.zip?raw=true)
 
-## Roadmap
+**Remove over diag**
+After that the only leftover is the `lsd.sh` (HMI start), `servicemgrmibhigh` (service manager) and `libdm_modMain.so` (display manager)
+Using the uninstall SD will remove them too.
+
+![Diag removal](Pictures/format_ota_flow_70.gif)
+
+## 🔮 Roadmap
 
 - **AltScreen over MOST to the semi virtual cockpit (MHS2 P2035)** — the MHS2 has a semi VC fed over the MOST bus rather than a full virtual cockpit, so the cluster map has to be carried to the instrument cluster over MOST. Planned, not started.
 - **Other systems support** - planned to add TT to the support list but that might take time as MIB3 is next
@@ -168,7 +178,7 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 - Stability fixes as issues are discovered. Daily use on MHI2Q 3638.
 - Adapt Luka Spatial audio once i get amp so i can veriry my merge is working. I dont recommend parts of both projects at the same time.
 
-## Testing
+## 📊 Testing
 
 The mod ships with a full host and car test. As of 16.12.2026:
 
@@ -197,7 +207,7 @@ Along the way I discovered many edge cases (cold starts with the cable in, switc
 
 ---
 
-## Design rule
+## 📜 Design rule
 
 The stock receivers do the real work. CarPlay video and audio go through the stock AirPlay receiver in `dio_manager`; Android Auto goes through stock `gal`. The mod only adds what the wireless variant needs around them.
 
@@ -213,7 +223,7 @@ The stock receivers do the real work. CarPlay video and audio go through the sto
  
 `.sf_disable` does not undo the `patchdm` change. `restoredm`, `uninstall` or a firmware update does.
 
-## Author
+## 🛠️ Author
 
 **<Congo>**
 
@@ -229,7 +239,7 @@ Wireless CarPlay and Android Auto for the Audi MHI2Q and MHI2 head units, and th
 - Friendly installer (SD card install, uninstall, one-switch disable)
 - 80+ stability and compatibility fixes across the five trains
 
-## Credits
+## 🙏 Credits
  
 - **LuKa** ([`mib2q-carplay-rgi`](https://github.com/luka-dev/mib2q-carplay-rgi)) — the CarPlay patch (`com.luka.carplay`) this project builds on and is compared against: the hook and Java fixes (U2a / U2b / U2c), the touch cursor (`CursorPad`, `PadGestures`), the D-pad (`TouchpadController`), the display-manager blend fix (`patchdm`), the turn-preview core.
 - **chefranov** ([`mhi2-au37x-carplay`](https://github.com/chefranov/mhi2-au37x-carplay)) — the HARMAN/NVIDIA AU37x (A3 8V) CarPlay build used as the reference for the A3 / NVIDIA train: the cover-art pipeline (`coverart_hook.jar`), the instrument-cluster `Picture_Upload_Download` coding finding.
@@ -238,18 +248,35 @@ Wireless CarPlay and Android Auto for the Audi MHI2Q and MHI2 head units, and th
 - **QNX Software Systems** — QNX 6.5 SDP toolchain used to build for the head units.
 - Apple CarPlay, Android Auto, Audi, MMI, Virtual Cockpit and other names are trademarks of their respective owners. This project is not affiliated with or endorsed by them.
 
-## Support
- 
+## 🤝 Support & contributing
+
+Anyone who wants to help with testing or code is welcome. Please get in touch!
+
+### Testing
+Testing is simple:
+1. Install the mod, make the proper [settings](docs/SETTINGS.md)
+2. Test it in the car
+3. Collect the [logs](docs/LOGGING.md)
+4. Describe any issues in detail and add photos where you can
+5. Note your **MMI software version** and your **phone** (vendor, model and OS version)
+
+Reports with all of this information are much easier to reproduce and fix.
+
+### Code
+If you'd like to help with development, contact me. I can give access to the source code to a closed group of contributors.
+
+📬 Contact: Telegram [@dr_dashboard](https://t.me/dr_dashboard)
+
 If this project saved you time or made your car better, you can support the work:
  
 <a href="https://buymeacoffee.com/congobgk">
   <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="217">
 </a>
 
-## License
+## ⚖️ License
 
 See `LICENSE` for third-party credits (notably **LuKa**'s CarPlay patch, the touch cursor, D-pad — adopted and referenced per feature).
 
 ## Status
 
-Public release — v5.8.1
+Public release — v5.8.2

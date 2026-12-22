@@ -46,6 +46,20 @@ Put an SD card (or a USB stick) in the unit, then on the Logging page choose **C
 
 The logs are copied to the folder `Smartphone_logs/<date>/` on the card. A read-only card is remounted read-write for the copy.
 
+### Copy without private data
+
+Just above *Copy logs to SD card* there is a checkbox **Copy without private data** (unticked by default). Tick it **before** you copy if you do not want your private data in the logs you send:
+
+- Private data is replaced with `[REDACTED: … | privacy]` while the logs are copied, so it is never written to the card. What is replaced:
+  - the names of your paired phones, the car's Wi-Fi name and its passphrase;
+  - MAC and IP addresses, serial numbers, IMEI / UDID / VIN and other device IDs, phone numbers;
+  - locations, routes and destinations, now-playing titles, call lists and contacts, handwriting.
+- Times, process IDs, versions, event names and the menu settings are kept, so the logs stay useful for finding the problem.
+- Files that are not text (core dumps, images, binary traces) are left out; compressed reports are unpacked and filtered.
+- `index.txt` in the folder lists what was done to each file (filtered, left out, unpacked) and how many phone names and Wi-Fi values were filtered - only the counts, never the words.
+
+The filter makes the copy take longer. Unticked, the logs are copied as they are.
+
 ## 6. Send them back
 
 Take the card out, copy the `Smartphone_logs` folder to your computer, zip it, and attach it to a **bug report** in the Issues tab together with:
@@ -59,6 +73,6 @@ Switch the logs off again afterwards (untick them) to keep the unit quiet.
 
 ## Notes
 
-- The logs may contain the names and Bluetooth / Wi-Fi addresses of your phones. Look through the files before you share them if that matters to you.
+- Without **Copy without private data** the logs contain the names and Bluetooth / Wi-Fi addresses of your phones, the car's Wi-Fi details and more. Tick it (section 5) if you share them, or look through the files first.
 - Some logs are always written (boot, crash watch, wrappers), so a copy is useful even if you ticked nothing, but it will be much less detailed.
 - A pack built for release has the detailed native logging compiled out. In that case the Java logs and the always-on logs are still copied. If you are asked for a debug build, install it only for the test.
