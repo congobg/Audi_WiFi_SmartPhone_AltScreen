@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VC area tuner</title>
+<meta name="claude:search" content="Interactive tuner for the phone-map areas on an Audi virtual cockpit. Pick the unit, phone, cluster view, card position and route state, drag the area's edges or type values, and see where the turn card, arrival time and car icon land between the dials. Shows every mode's default area and writes the config file lines to copy. A calculator-style layout simulator with real cluster frames on a white and cobalt page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eef0fa);--mut:light-dark(#535a70,#a3abc6);--zone:light-dark(#eef2ff,#151b30);--line:light-dark(#c9d2f0,#2f3856);--co:light-dark(#1240e0,#8aa4ff);--on:light-dark(#fff,#0a0d18);--bad:light-dark(#c01a2b,#ff8a94);--ok:light-dark(#0b6b46,#6fd6a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:20px}p{margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:16px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:#1240e0;color:#fff;padding-block:14px}
+header .in{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(24px,3.4vw,32px)}
+header p{font-size:15px}
+.modes{background:var(--zone);padding-block:12px}
+.modes .in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+fieldset{border:0;margin:0;padding:0}legend,.lb{font-size:13px;color:var(--mut);padding:0;margin-bottom:3px;display:block}
+.seg{display:flex;width:fit-content;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;font-size:16px}
+.seg span{display:block;padding:0 12px;line-height:42px;font-size:15px;white-space:nowrap}
+.seg input:checked+span{background:var(--co);color:var(--on);font-weight:600}
+.seg input:focus-visible+span{outline:3px solid var(--co);outline-offset:-5px;outline-color:currentColor}
+.seg input:disabled+span{opacity:.4}
+@media(max-width:480px){.seg span{padding:0 8px;font-size:14px}}
+select{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;max-width:100%}
+</style>
+<header><div class="in"><h1>VC area tuner</h1><p>Drag the edges of the blue area. The card, the arrival time and the car follow.</p></div></header>
+<div class="modes"><div class="in" id="modes"></div></div>
+
+<style>
+#vc{display:block;width:100%;height:auto;background:#05060a;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#vc .h{cursor:grab;touch-action:none}
+.stage{background:#05060a}.stage .in{padding-inline:0}
+.say{padding-block:12px;border-bottom:1px solid var(--line)}
+.say .in{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
+#chk{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0;font-size:15px}
+#chk .n{color:var(--bad);font-weight:600}#chk .y{color:var(--ok)}
+.lay{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--co);background:none;color:var(--co);font-weight:600;cursor:pointer}
+.btn.p{background:var(--co);color:var(--on)}.btn:disabled{opacity:.4;cursor:default}
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}.tg input{width:20px;height:20px;accent-color:var(--co)}
+</style>
+<div class="stage"><div class="in"><svg id="vc" viewBox="0 0 1440 542" role="img" aria-label="The virtual cockpit with the phone's map and its areas"></svg></div></div>
+<div class="say"><div class="in"><ul id="chk" aria-live="polite"></ul>
+<div class="lay"><label class="tg"><input type="checkbox" id="all" checked>All areas</label><label class="tg"><input type="checkbox" id="ghost" checked>Default outline</label><label class="tg"><input type="checkbox" id="bez" checked>Display edge</label></div></div></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 36px;padding-block:24px 32px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 14px;padding-block:9px;border-bottom:1px solid var(--line);align-items:center}
+.row label{font-weight:600;font-size:15px}.row small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.row input[type=range]{width:100%;height:30px;accent-color:var(--co);margin:0}
+.row input[type=number]{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px;text-align:right}
+.row.d label{color:var(--co)}
+.hd{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}
+#note{font-size:14px;color:var(--mut);margin-block:8px 4px}
+textarea{width:100%;min-height:132px;border:1px solid var(--line);border-radius:6px;background:var(--zone);padding:10px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+#path{font-size:14px;color:var(--mut);overflow-wrap:anywhere;margin-bottom:6px}
+#cmd{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--zone);border-radius:6px;padding:10px;margin-block:10px;white-space:pre-wrap}
+#eff{font-size:14px;margin-block:8px}
+#err{color:var(--bad);font-size:14px}
+#build{padding-block:0 32px}#bnote{font-size:15px;color:var(--mut);max-width:72ch}
+#blist{list-style:none;margin:8px 0;padding:0}#blist li{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+#btext{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--zone);border-radius:6px;padding:10px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<main class="in"><div class="grid">
+<section><div class="hd"><h2 id="vt">Values</h2><div class="lay"><button class="btn" id="mid">Centre the car</button><button class="btn" id="undo">Undo</button><button class="btn" id="reset">Defaults</button></div></div><p id="note"></p><div id="rows"></div></section>
+<section><div class="hd"><h2>Config file</h2><button class="btn p" id="copy">Copy command</button></div>
+<p id="path"></p><textarea id="cfg" spellcheck="false" aria-label="Config file contents, editable" placeholder="No file: the defaults apply. Paste an existing file here to see it."></textarea><p id="err"></p>
+<p id="eff"></p><div id="cmd"></div></section>
+</div>
+<section id="build"><div class="hd"><h2>Settings to build in</h2><button class="btn p" id="copyall">Copy all</button></div>
+<p id="bnote"></p><ul id="blist"></ul><pre id="btext" hidden></pre></section></main>
+
+<style>
+.areas{background:var(--zone);padding-block:24px 28px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:500;text-align:left}td,th{padding:4px 10px 4px 0;border-bottom:1px solid var(--line)}
+td.v{font-variant-numeric:tabular-nums}
+.go{background:none;border:0;padding:0;min-height:44px;text-align:left;cursor:pointer;font-weight:600;color:var(--co)}
+tr.on{background:var(--bg)}tr.on .go{color:var(--ink)}
+.sw{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:9px;vertical-align:-1px}
+@media(max-width:600px){td,th{padding-right:6px;font-size:13px}}
+.model{padding-block:24px 40px;font-size:15px;color:var(--mut)}.model h2{color:var(--ink);margin-bottom:8px}.model p{max-width:72ch;margin-bottom:8px}
+</style>
+<div class="areas"><div class="in"><h2>Every area of this unit and phone</h2><table><thead><tr><th>Area</th><th>Now: x, y</th><th>Size</th><th>Default</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="model in"><h2>What is exact and what is estimated</h2>
+<p>The areas follow the same rules as the code on the unit, limits included. The dials, bars and the map window are the virtual cockpit’s own frames of 28 December, pixel for pixel. In Sport the phone’s picture sits 476 px further left, as in that frame.</p>
+<p>The darker rim is the edge of the display behind the housing, measured from your photos; allow about 10 px. Our turn box is cut from the frames too: behind the right dial in Wide, inside it in Small, on the right panel in Sport. The arrow and its texts are a sample.</p>
+<p>Google’s card, arrival time and car are placed as measured in your photos: the car stands halfway between the area’s left edge and the card. Allow about 5 px, more if you make an area much lower. </p><p>CarPlay: Apple Maps, Google Maps and Waze are each measured from frames in Left, Centre and Right with the 780 × 300 area. Google showed no arrival time in any of them. Areas under 500 px wide, much lower ones and the Small view are estimated. Apple’s car icon stood 60 to 76 px left of where the page puts it, in parked frames before the route had started.</p></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const UNITS={
+ a3:{n:'5089 / A3 (NVIDIA)',nv:1,aa:{safe_h:270},cp:{wide:[328,90,780,290]}},
+ q3638:{n:'3638, 5092, 5087 / A4 (QC)',nv:0,aa:{},cp:{wide:[328,60,780,300],small:[510,60,420,300]}},
+ k3346:{n:'3346, 3347 / A4 (NVIDIA)',nv:1,aa:{},cp:{}},
+ q2:{n:'5088 / Q2 (NVIDIA)',nv:1,aa:{},cp:{}},
+ mhs2:{n:'2035 / MHS2 (NVIDIA)',nv:1,aa:{},cp:{}}};
+const MODES=[['ph','Phone',[['aaw','Android Auto Wi-Fi'],['aau','Android Auto USB'],['cp','CarPlay']]],
+ ['app','Navigation app',[['apple','Apple Maps'],['google','Google Maps'],['waze','Waze']]],
+ ['view','VC view',[['wide','Wide'],['small','Small'],['sport','Sport']]],
+ ['pos','Turn card position',[['left','Left'],['centre','Centre'],['right','Right']]],
+ ['route','Route on the phone',[['on','On'],['off','Off']]],
+ ['rgi','Our route guidance',[['on','On'],['off','Off']]],
+ ['then','“Then” line on the card',[['on','On'],['off','Off']]],
+ ['p111','Car in the middle (#111)',[['on','On'],['off','Off']]],
+ ['p43','Android Auto 4.3',[['on','On'],['off','Off']]]];
+const DEF={unit:'a3',ph:'aaw',app:'apple',view:'wide',pos:'right',route:'on',rgi:'off',then:'off',p43:'on',p111:'on',own:{}};
+let S=structuredClone(DEF),hist=[];
+/* own: per unit+phone kind, the keys of your own file; {} = no file */
+const kind=()=>S.ph==='cp'?'cp':'aa',ok=()=>S.unit+'/'+S.ph,own=()=>S.own[ok()]||{};
+const T=n=>Math.trunc(n);
+
+/* ---- Android Auto: libaaproxy geometry() + view_insets() ---- */
+function aaBox(m,f){
+ const U=UNITS[S.unit],usb=m.ph==='aau',W=usb?1440:1280,H=usb?440:392,has=Object.keys(f).length>0;
+ const c=has?f:usb?{}:U.aa,pin=has&&('safe_w'in f||'safe_h'in f||'safe_y'in f);
+ const live=m.p43==='on',card43=live&&m.route==='on'&&m.rgi==='off';
+ const small=live&&m.view!=='wide',pos=small?'centre':m.pos;
+ const o={W,H,why:''};
+ if(!small&&pos==='right'&&!pin&&!('safe_x'in c)){
+  const sd=c.wide_side>=0&&c.wide_side<=400?c.wide_side:usb?200:90,e=T(sd*W/1280);
+  let t=T((c.wide_top>=0?c.wide_top:0)*H/392),b=T((c.wide_bottom>=0?c.wide_bottom:50)*H/392);
+  if(t+b>H-100){t=0;b=T(50*H/392);o.why='wide_top and wide_bottom leave under 100 px, so the unit ignores both.'}
+  let l=e;const wl=T((c.wide_left>=0?c.wide_left:usb?510:376)*W/1280);
+  if(card43){if(wl+e<=W-300)l=wl;else o.why='wide_left leaves under 300 px, so the unit ignores it.'}
+  return Object.assign(o,{k:'wide',x:l,y:t,w:W-l-e,h:H-t-b});
+ }
+ let sw=usb?350:311,sh=usb?(U.nv?295:350):(U.nv?262:311),sy=usb?(U.nv?85:-1):(U.nv?75:-1);
+ const X=v=>usb&&v>=0?T(v*1440/1280):v,Y=v=>usb&&v>=0?T(v*440/392):v;
+ if('safe_w'in c)sw=X(c.safe_w);if('safe_h'in c)sh=Y(c.safe_h);if('safe_y'in c)sy=Y(c.safe_y);
+ sw=Math.min(sw,W);sh=Math.min(sh,H);
+ let x='safe_x'in c&&c.safe_x>=0?X(c.safe_x):T((W-sw)/2);x=Math.max(0,Math.min(x,W-sw));
+ let y=sy<0?T((H-sh)/2):sy;y=Math.max(0,Math.min(y,H-sh));
+ return Object.assign(o,{k:'narrow',x,y,w:sw,h:sh,pin});
+}
+/* ---- CarPlay: hook_server_info.c cfg_area ---- */
+function cpBox(m,f){
+ const U=UNITS[S.unit],W=1440,H=U.nv?454:450,c=Object.keys(f).length?f:U.cp;
+ const ds=U.nv?[510,90,420,320]:[510,60,420,330],fit=a=>a&&a[0]>=0&&a[1]>=0&&a[2]>=100&&a[3]>=100&&a[0]+a[2]<=W&&a[1]+a[3]<=H;
+ const sm=fit(c.small)?c.small:ds,wd=c.wide?(fit(c.wide)?c.wide:[328,ds[1],780,ds[3]]):[328,sm[1],780,sm[3]];
+ let key=m.view!=='wide'?'small':'wide',a=key==='small'?sm:wd;
+ if(key==='wide'&&m.p111==='on'&&m.route==='on'&&m.rgi==='off'&&m.pos!=='centre'){
+  const lf=m.pos==='left',k=lf?'card_left':'card_right',l=wd[0],R=l+wd[2],w=Math.max(500,lf?W-l-300-l:R-(W-(R-300)));
+  if(fit(c[k])){key=k;a=c[k]}else if(w<wd[2]){key=k;a=[lf?l:R-w,wd[1],w,wd[3]]}
+ }
+ return {W,H,k:key,x:a[0],y:a[1],w:a[2],h:a[3],why:c[key]&&!fit(c[key])?'That area does not fit the picture, so the unit uses the built-in one.':''};
+}
+const box=(m,f)=>m.ph==='cp'?cpBox(m,f):aaBox(m,f);
+/* the phone's own layout inside the area: a model */
+function phone(m,b){
+ const r=m.route==='on',cp=m.ph==='cp',u=b.W/1280,o={};
+ const shows=r&&(m.rgi==='off'||(!cp&&m.p43==='off'));
+ if(!cp){
+  if(b.w/u>=500){
+   const R=b.x+b.w-8*u,L=R-302*u,h=(m.then==='on'?128:85)*u;
+   o.car=[b.x+b.w/2,b.y+b.h*2/3];
+   if(shows){const y=b.y+b.h/2-22*u-(h+51*u)/2;o.card=[L,y,302*u,h];o.chip=[L,y+h,236*u,51*u];o.eta=[L+14*u,y+h+17*u,196*u,19*u];o.car[0]=(b.x+L)/2}
+  }else{o.car=[b.x+b.w/2,b.y+b.h*.737];if(shows)o.card=[b.x+8*u,b.y+(UNITS[S.unit].nv?-14:10)*u,b.w-16*u,77*u]}
+ }else{
+  /* measured in nine frames, 28 December: three apps, each Left, Centre and Right, area 780 x 300 */
+  const ap=m.app==='apple',wz=m.app==='waze',P=ap?8:0,side=m.pos!=='centre'&&b.w>=500;
+  o.car=[b.x+b.w/2,ap?b.y+b.h/2+4:b.y+b.h*(wz?.78:.73)];
+  if(shows){const cw=Math.min(side?(ap?265:330):600,b.w-2*P),x=side?(m.pos==='left'?b.x+P:b.x+b.w-P-cw):b.x+(b.w-cw)/2;
+   o.card=[x,b.y+(ap?9:0),cw,ap?100:!side?80:wz?176:187];
+   if(wz||(ap&&side&&b.h>200)){const eh=ap?43:60,ew=Math.min(cw-20,ap?115:side?212:324),y=b.y+b.h-(ap?50:60);o.chip=[x,y,cw,eh];o.eta=[x+(cw-ew)/2,y+(eh-19)/2,ew,19]}
+   if(side)o.car[0]=m.pos==='left'?(x+cw+b.x+b.w)/2:(b.x+x)/2;else if(ap)o.car[1]+=44}
+ }
+ return o;
+}
+
+/* ---- the areas of this unit and phone, for the table and the outlines ---- */
+const COL=['#7a35c9','#c2187a','#0d8a63','#a45a00'];
+function areas(){
+ const M=o=>Object.assign({},S,o);
+ if(S.ph==='cp')return[['Wide view',M({view:'wide',route:'off'})],...(S.p111==='on'?[['Wide, phone\u2019s card right',M({view:'wide',route:'on',rgi:'off',pos:'right'})],['Wide, phone\u2019s card left',M({view:'wide',route:'on',rgi:'off',pos:'left'})]]:[]),['Small and Sport view',M({view:S.view==='sport'?'sport':'small'})]];
+ const L=[['Right, phone\u2019s card on screen',M({view:'wide',pos:'right',route:'on',rgi:'off',p43:'on'})],
+  ['Right, no phone card',M({view:'wide',pos:'right',route:'off',p43:'on'})],
+  ['Centre (and Left)',M({view:'wide',pos:'centre',p43:'on'})],
+  ['Small and Sport view',M({view:S.view==='sport'?'sport':'small',p43:'on'})]];
+ return L;
+}
+const same=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
+
+/* the file's numbers are those of the 1280 x 392 picture, over USB too */
+const F2=v=>S.ph==='aau'?Math.round(v*1280/1440):v,G2=v=>S.ph==='aau'?Math.round(v*392/440):v;
+/* ---- fields ---- */
+function fields(b){
+ if(S.ph==='cp')return[['x','Left edge',0,1340],['y','Top edge',0,b.H-100],['w','Width',100,1440],['h','Height',100,b.H]].map(f=>({k:b.k+'.'+f[0],n:f[1],a:f[2],z:f[3],v:b[f[0]]}));
+ if(b.k==='wide'){const F=own(),L=[{k:'wide_side',n:'Side margins',s:'Both sides. Higher moves the card left.',a:0,z:400,v:F.wide_side??(S.ph==='aau'?200:90)}];
+  if(S.p43==='on')L.push({k:'wide_left',n:'Left margin with the card on screen',s:'Higher moves the car right.',a:0,z:900,v:F.wide_left??(S.ph==='aau'?510:376)});
+  L.push({k:'wide_top',n:'Top margin',a:0,z:290,v:F.wide_top??0},{k:'wide_bottom',n:'Bottom margin',s:'Higher lifts the card and the car.',a:0,z:290,v:F.wide_bottom??50});return L}
+ return[{k:'safe_w',n:'Width',a:60,z:1280,v:own().safe_w??F2(b.w)},{k:'safe_h',n:'Height',a:60,z:392,v:own().safe_h??G2(b.h)},{k:'safe_y',n:'Top edge',a:0,z:332,v:own().safe_y??G2(b.y)}];
+}
+function push(){hist.push(JSON.stringify(S.own));if(hist.length>100)hist.shift()}
+function setKey(k,v){
+ v=Math.round(v);const F=Object.assign({},own());
+ if(S.ph==='cp'){const[a,p]=k.split('.'),c=Object.keys(F).length?F:structuredClone(UNITS[S.unit].cp);
+  const o=structuredClone(c),b=box(a.startsWith('card')?S:Object.assign({},S,{view:a,route:'off'}),own()),q=[b.x,b.y,b.w,b.h],i='xywh'.indexOf(p);
+  q[i]=v;q[2]=Math.min(q[2],b.W-q[0]);q[3]=Math.min(q[3],b.H-q[1]);o[a]=q;S.own[ok()]=o;return}
+ F[k]=v;S.own[ok()]=F;
+}
+/* ---- the file as text ---- */
+const AK=['density','margin_w','margin_h','safe_w','safe_h','safe_x','safe_y','wide_side','wide_left','wide_top','wide_bottom','fps','hold_ms','stable_top','stable_bottom','stable_left','stable_right'];
+const lines=o=>Object.entries(o).map(([k,v])=>k+' = '+(Array.isArray(v)?v.join(' '):v)).join('\n'),text=()=>lines(own());
+let bad='';
+function parse(t){
+ const o={},b=[];
+ for(let l of t.split(/\r?\n/)){l=l.replace(/#.*/,'').trim();if(!l)continue;const i=l.indexOf('='),k=l.slice(0,i).trim(),v=l.slice(i+1).trim();
+  if(i<1){b.push(l);continue}
+  if(kind()==='cp'){if(k==='wide'||k==='small'||k==='card_right'||k==='card_left'){const n=v.split(/\s+/).map(Number);n.length===4&&n.every(Number.isInteger)?o[k]=n:b.push(l)}else if(/^(fps|view_anim_ms|url_\w+)$/.test(k))o[k]=v;else b.push(l)}
+  else if(AK.includes(k)&&/^-?\d+$/.test(v))o[k]=+v;else b.push(l)}
+ bad=b.length?'Not understood, the unit skips it too: '+b.join('; '):'';return o;
+}
+
+/* ---- drawing ---- */
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const tx=(p,x,y,s,a)=>{const e=el('text',Object.assign({x,y,'font-family':'Inter,system-ui,sans-serif'},a),p);e.textContent=s;return e};
+/* measured in the VC's own frames, 1440 px wide: the map window starts at y 26, Android Auto's picture is 441 high, CarPlay's unscaled; Sport shifts the picture by -476 */
+const OY=26,mh=b=>S.ph==='cp'?b.H:441,BOX=[1086,70,224,248],rg=()=>S.route==='on'&&S.rgi==='on',SH=()=>S.view==='sport'?-476:0;
+const half=[[300,27],[140,80],[40,150],[3,215],[0,260],[20,330],[75,442],[112,508],[235,538]],EDGE=[[300,0],...half,...half.slice().reverse().map(q=>[1440-q[0],q[1]]),[1140,0]];
+const VIEW={wide:{d:[[214.5,391.5,120],[1224.6,391.5,120]],bar:[351,390,1089],t:[290,400,1040,1150]},small:{d:[[279.5,290,232],[1160,290,232]],bar:[521,390,919],t:[290,400,1040,1150]},sport:{d:[[720,282,250]],bar:[89,390,487],t:[190,270,1440,1441]}};
+function toVC(b,r){const kx=1440/b.W,ky=mh(b)/b.H;return[r[0]*kx+SH(),r[1]*ky+OY,r[2]*kx,r[3]*ky]}
+const inEdge=(x,y)=>{let c=false;for(let i=0,j=EDGE.length-1;i<EDGE.length;j=i++){const[a,b]=EDGE[i],[d,e]=EDGE[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+const topAt=x=>{const t=VIEW[S.view].t;return x<=t[0]||x>=t[3]?26:x<t[1]?26+54*(x-t[0])/(t[1]-t[0]):x>t[2]?80-54*(x-t[2])/(t[3]-t[2]):80};
+const hits=(r,[cx,cy,R])=>{const x=Math.max(r[0],Math.min(cx,r[0]+r[2])),y=Math.max(r[1],Math.min(cy,r[1]+r[3]));return(x-cx)**2+(y-cy)**2<R*R};
+let scale=1;
+function draw(){
+ const v=$('vc'),b=box(S,own()),d=box(S,{}),p=phone(S,b),fs=Math.max(17,13*1440/(v.clientWidth||900)),hs=Math.max(13,11*1440/(v.clientWidth||900));
+ scale=1440/(v.clientWidth||900);
+ v.replaceChildren();
+ const g=el('g',{},v),mp=el('g',{'clip-path':'url(#mw)'},g);el('rect',{x:0,y:OY,width:1440,height:S.ph==='cp'?b.H:440},el('clipPath',{id:'mw'},el('defs',{},v)));
+ el('rect',{x:0,y:OY,width:1440,height:S.ph==='cp'?b.H:440,fill:'#f4f2f0'},mp);
+ const car=toVC(b,[p.car[0],p.car[1],0,0]);
+ for(let i=-18;i<=18;i++)el('line',{x1:car[0]+i*46,y1:OY,x2:car[0]+i*175,y2:476,stroke:'#cfcbd6','stroke-width':i%4?4:12},mp);
+ for(const y of[46,84,130,188,262,356])el('line',{x1:0,y1:y,x2:1440,y2:y,stroke:'#cfcbd6','stroke-width':3+y/50},mp);
+ if(S.route==='on')el('path',{d:`M${car[0]} ${car[1]}V188H1440`,fill:'none',stroke:'#4a76ff','stroke-width':12,'stroke-linejoin':'round'},mp);
+ /* car */
+ el('ellipse',{cx:car[0],cy:car[1],rx:42,ry:20,fill:'#fff',opacity:.85},mp);
+ el('path',{d:`M${car[0]} ${car[1]-20}l21 32-21-9-21 9z`,fill:'#1637d8'},mp);
+ /* card */
+ let card,eta;
+ if(p.card){card=toVC(b,p.card);el('rect',{x:card[0],y:card[1],width:card[2],height:card[3],rx:S.ph==='cp'?26:10,fill:S.ph!=='cp'?'#0f7a66':{apple:'#35322f',google:'#045c5c',waze:'#000'}[S.app]},mp);
+  const th=S.then==='on'&&S.ph!=='cp'&&card[3]>120,cx=card[0]+56,cy=card[1]+(th?48:card[3]/2);el('path',{d:`M${cx-14} ${cy+22}v-26q0-10 10-10h22m-11-12 13 12-13 12`,fill:'none',stroke:'#fff','stroke-width':6},mp);
+  tx(mp,card[0]+92,cy-5,'70 m',{fill:'#fff','font-size':29,'font-weight':600});tx(mp,card[0]+92,cy+28,'Next street',{fill:'#fff','font-size':27});
+  if(th)tx(mp,card[0]+17,card[1]+card[3]-20,'Then \u21b1',{fill:'#fff','font-size':27})}
+ if(p.eta){eta=toVC(b,p.eta);const q=toVC(b,p.chip);el('rect',{x:q[0],y:q[1],width:q[2],height:q[3],rx:S.ph==='cp'?21:8,fill:'#fff','fill-opacity':.8},mp);tx(mp,eta[0]+(S.ph==='cp'?eta[2]/2:2),eta[1]+eta[3]*.9,S.ph==='cp'?(S.app==='apple'?'2:36 arrival':S.pos==='centre'||b.w<500?'2:31 ETA   8 min   2.4 km':'2:31 ETA   8 min'):'12 min · 5.7 km · 11:51',S.ph==='cp'?{fill:'#111','font-size':22,'font-weight':600,'text-anchor':'middle'}:{fill:'#33363f','font-size':22,textLength:eta[2]-4,lengthAdjust:'spacingAndGlyphs'})}
+ /* the VC's own things: its real frames, the map cut out */
+ const im=(f,x,y,w,h)=>el('image',{href:f,x,y,width:w,height:h},g);
+ if(rg()&&S.view==='wide')im('rgi_wide.png',1075,60,245,270);
+ el('image',{href:{wide:'wide.png',small:'classic.png',sport:'sport.png'}[S.view],x:0,y:0,width:1440,height:542},g);
+ if(rg()&&S.view==='small')im('rgi_small.png',1025,155,270,270);
+ if(rg()&&S.view==='sport')im('rgi_sport.png',965,130,475,265);
+ if($('bez').checked)el('path',{d:'M0 0H1440V542H0ZM'+EDGE.map(q=>q.join()).join('L')+'Z','fill-rule':'evenodd',fill:'#05060a','fill-opacity':.62},g);
+ /* areas */
+ const L=areas();
+ if($('all').checked)L.forEach(([n,m],i)=>{const a=box(m,own());if(same(a,b))return;const r=toVC(a,[a.x,a.y,a.w,a.h]);el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],fill:'none',stroke:COL[i],'stroke-width':3*Math.max(1,scale*.7)},g)});
+ if($('ghost').checked&&!same(b,d)){const r=toVC(d,[d.x,d.y,d.w,d.h]);el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],fill:'none',stroke:'#10131f','stroke-width':3,'stroke-dasharray':'12 9'},g)}
+ const r=toVC(b,[b.x,b.y,b.w,b.h]);
+ el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],fill:'#1f5cff','fill-opacity':.1,stroke:'#1f5cff','stroke-width':5},g);
+ const lbl=`${b.w} × ${b.h}`;const lw=lbl.length*fs*.6+16;
+ const ly=r[1]+r[3]-fs*1.5;el('rect',{x:r[0]+8,y:ly,width:lw,height:fs*1.35,rx:5,fill:'#1f5cff'},g);tx(g,r[0]+16,ly+fs,lbl,{fill:'#fff','font-size':fs,'font-weight':600});
+ [['l',r[0],r[1]+r[3]/2],['r',r[0]+r[2],r[1]+r[3]/2],['t',r[0]+r[2]/2,r[1]],['b',r[0]+r[2]/2,r[1]+r[3]]].forEach(([e,x,y])=>{
+  const h=el('g',{class:'h','data-e':e},g);el('circle',{cx:x,cy:y,r:hs*2.1,fill:'transparent'},h);el('circle',{cx:x,cy:y,r:hs,fill:'#fff',stroke:'#1f5cff','stroke-width':5},h)});
+ checks(b,card,eta,car);
+}
+function checks(b,card,eta,car){
+ const V=VIEW[S.view],c=[],D=V.d,add=(k,t)=>c.push([k,t]);
+ const top=r=>{let m=0;for(let i=0;i<=20;i++)m=Math.max(m,topAt(r[0]+r[2]*i/20)-r[1]);return m};
+ const off=(r,i)=>r[0]<-i||[[r[0]+i,r[1]+i],[r[0]+r[2]-i,r[1]+i],[r[0]+i,r[1]+r[3]-i],[r[0]+r[2]-i,r[1]+r[3]-i]].some(q=>!inEdge(...q));
+ if(card){const h=D.some(q=>hits(card,q)),o=off(card,8),t=top(card),bx=rg()&&S.view==='wide'&&card[0]<BOX[0]+BOX[2]&&card[0]+card[2]>BOX[0]&&card[1]<BOX[1]+BOX[3]&&card[1]+card[3]>BOX[1],b1=card[1]+card[3]>V.bar[1]&&card[0]<V.bar[2]&&card[0]+card[2]>V.bar[0];
+  if(h)add(0,'Card behind a dial');if(o)add(0,'Card cut by the edge of the display');if(t>2)add(0,`Card ${Math.round(t)} px under the top bar`);if(b1)add(0,'Card behind the bottom bar');if(bx)add(0,'Phone\u2019s card under our turn box');if(!h&&!o&&t<=2&&!b1&&!bx)add(1,'Card clear')}
+ else add(1,S.route==='off'?'No route, no card':'Our turn box shows, the phone\u2019s card is off');
+ if(eta){const h=D.some(q=>hits(eta,q)),q=eta[1]+eta[3]>V.bar[1]&&eta[0]<V.bar[2]&&eta[0]+eta[2]>V.bar[0];add(h||q?0:1,h?'Arrival time touches a dial':q?'Arrival time behind the bottom bar':'Arrival time clear')}
+ const dx=Math.round(car[0]-720-SH());add(Math.abs(dx)<=20?1:0,Math.abs(dx)<=20?'Car in the middle':`Car ${Math.abs(dx)} px ${dx<0?'left':'right'} of the middle`);
+ if(b.why)add(0,b.why);
+ $('chk').replaceChildren(...c.map(([k,t])=>{const l=document.createElement('li');l.className=k?'y':'n';l.textContent=t;return l}));
+}
+
+/* the left edge that puts the car in the middle: it follows the edge by half */
+function midv(){
+ const b=box(S,own()),p=phone(S,b),cp=S.ph==='cp';if(cp?b.k==='small':b.k!=='wide'||!p.card||S.p43!=='on')return null;
+ if(cp&&!p.card)return null;
+ const R=b.x+b.w,x=Math.max(0,Math.min(R-(cp?500:Math.ceil(500*b.W/1280)),Math.round(b.x-2*(p.car[0]-b.W/2))));return{b,x,R};
+}
+/* every set you changed, for the next build */
+const PHN={aaw:'Android Auto Wi-Fi',aau:'Android Auto USB',cp:'CarPlay'};
+function sets(){const L=[];for(const u in UNITS)for(const p in PHN){const o=S.own[u+'/'+p];if(o&&Object.keys(o).length)L.push([u,p,o])}return L}
+function builds(){
+ const L=sets(),t=L.map(([u,p,o])=>`# ${UNITS[u].n} - ${PHN[p]}\n${lines(o)}`).join('\n\n');
+ $('bnote').textContent=L.length?'Everything you changed, for every unit and phone. Copy it and paste it into the chat: these become the built-in values.':'Nothing changed yet. Whatever you tune, on any unit and phone, is collected here so that it can go into one build.';
+ $('copyall').disabled=!L.length;$('btext').hidden=!L.length;$('btext').textContent=t;
+ $('blist').replaceChildren(...L.map(([u,p,o])=>{const l=document.createElement('li'),g=document.createElement('button'),x=document.createElement('button');
+  g.className=x.className='go';g.textContent=UNITS[u].n+' \u2013 '+PHN[p];x.textContent='Remove';x.setAttribute('aria-label','Remove '+g.textContent);
+  g.onclick=()=>{S.unit=u;S.ph=p;hist=[];bad='';modes();render();scrollTo({top:0})};
+  x.onclick=()=>{push();delete S.own[u+'/'+p];render()};l.append(g,x);return l}));
+}
+/* ---- panels ---- */
+let shape='';
+function panel(){
+ const b=box(S,own()),usb=S.ph==='aau',F=fields(b),D=UNITS[S.unit],id=F.map(f=>f.k).join();
+ $('vt').textContent=S.ph==='cp'?(S.view!=='wide'?'Small and Sport area':b.k==='card_right'?'Wide area, phone\u2019s card right':b.k==='card_left'?'Wide area, phone\u2019s card left':'Wide view area'):b.k==='wide'?'Wide area (position Right)':'Narrow area (Centre, Left, Small, Sport)';
+ let n='';
+ if(S.ph==='cp')n=`Picture ${b.W} × ${b.H}. All values in its pixels.`+(b.k.startsWith('card')?' The unit makes this area from the wide one while the phone\u2019s card is on screen; a value here fixes it.':'');
+ else{n=usb?'Over USB the picture is 1440 × 440. The numbers stay those of the Wi-Fi picture (1280 × 392) and are scaled, so the unit\u2019s one file moves Wi-Fi and USB alike. This page keeps the two apart, so each can get its own built-in values. The USB defaults, 200 and 510, are in the build with #114; the file works over USB from #112. ':'Picture 1280 × 392. ';
+  if(b.k==='narrow')n+='Careful: a width, height or top edge in your own file fixes this one area for every position and view, so Right stops working. ';
+  else if(b.pin)n='';
+  if(S.pos==='left')n+='Android Auto has no Left, so it shows as Centre. ';
+  if(!usb&&Object.keys(own()).length&&Object.keys(D.aa).length)n+='With your own file the car\u2019s file is not read (here safe_h = 270 for Centre and Small).'}
+ $('note').textContent=n;
+ if(id!==shape){shape=id;$('rows').replaceChildren(...F.map(f=>{const r=document.createElement('div');r.className='row';const i='f_'+f.k.replace('.','_');
+   r.innerHTML=`<label for="${i}">${f.n}<small>${f.k.replace('.',': ')}${f.s?'. '+f.s:''}</small></label><input type="number" id="${i}" min="${f.a}" max="${f.z}"><input type="range" min="${f.a}" max="${f.z}" aria-label="${f.n}" style="grid-column:1/-1">`;
+   const[num,ran]=r.querySelectorAll('input');
+   ran.addEventListener('pointerdown',push);ran.addEventListener('keydown',push);
+   ran.oninput=()=>{setKey(f.k,+ran.value);render()};
+   num.onchange=()=>{if(num.value==='')return render();push();setKey(f.k,Math.max(f.a,Math.min(f.z,+num.value)));render()};return r}))}
+ const o=own();F.forEach((f,i)=>{const r=$('rows').children[i],[num,ran]=r.querySelectorAll('input');if(document.activeElement!==num)num.value=f.v;ran.value=f.v;r.classList.toggle('d',(S.ph==='cp'?f.k.split('.')[0]:f.k)in o)});
+ /* file */
+ const cp=S.ph==='cp',path='/mnt/ota/app/'+(cp?'cp_cluster.cfg':'aa_cluster720.cfg'),t=text();
+ $('path').textContent=path;
+ if(document.activeElement!==$('cfg'))$('cfg').value=t;$('err').textContent=bad;
+ const rec=!cp&&Object.keys(o).some(k=>!/^(wide_|stable_|hold_)/.test(k));
+ $('cmd').textContent=t?t.split('\n').map((l,i)=>`echo "${l.replace(/[\\"$`]/g,'\\$&')}" ${i?'>>':'>'} ${path}`).join('\n'):`rm -f ${path}`;
+ $('eff').textContent=cp?'Takes effect when the iPhone connects again.':!t?'No file on the unit: the defaults apply.':rec?'Takes effect when the phone connects again.':'Takes effect in about 2 seconds, while the phone stays connected.';
+ $('undo').disabled=!hist.length;$('reset').disabled=!t;
+ builds();$('mid').hidden=!midv();
+ /* table */
+ const L=areas();
+ $('tb').replaceChildren(...L.map(([nm,m],i)=>{const a=box(m,own()),d=box(m,{}),r=document.createElement('tr');if(same(a,b)&&match(m))r.className='on';
+  r.innerHTML='<td><button class="go"></button></td><td class="v"></td><td class="v"></td><td class="v"></td>';const B=r.querySelector('button'),s=document.createElement('span');s.className='sw';s.style.background=same(a,b)?'#1f5cff':COL[i];B.append(s,nm);
+  B.onclick=()=>{Object.assign(S,{view:m.view,pos:m.pos,route:m.route,rgi:m.rgi,p43:m.p43});modes();render()};
+  r.cells[1].textContent=a.x+', '+a.y;r.cells[2].textContent=a.w+' × '+a.h;r.cells[3].textContent=same(a,d)?'same':`${d.x}, ${d.y}, ${d.w} × ${d.h}`;return r}));
+}
+const match=m=>(m.view==='wide')===(S.view==='wide')&&(S.ph==='cp'||m.view!=='wide'||(m.pos==='right')===(S.pos==='right'));
+function modes(){
+ const q=$('modes');q.replaceChildren();
+ const w=document.createElement('div');w.innerHTML='<label class="lb" for="unit">Unit</label><select id="unit"></select>';const s=w.lastChild;for(const k in UNITS)s.add(new Option(UNITS[k].n,k,false,k===S.unit));
+ s.onchange=()=>{S.unit=s.value;bad='';hist=[];render()};q.append(w);
+ for(const[k,n,o]of MODES){if(((k==='p43'||k==='then')&&S.ph==='cp')||((k==='app'||k==='p111')&&S.ph!=='cp'))continue;const f=document.createElement('fieldset');f.innerHTML=`<legend>${n}</legend><div class="seg">${o.map(([v,t])=>`<label><input type="radio" name="${k}" id="m_${k}_${v}" value="${v}"${S[k]===v?' checked':''}><span>${t}</span></label>`).join('')}</div>`;
+  f.onchange=e=>{S[k]=e.target.value;bad='';if(k==='ph'){hist=[];const i=e.target.id;modes();$(i).focus()}render()};q.append(f)}
+}
+function render(){draw();panel();try{localStorage.setItem('vc-tuner',JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>S)}
+
+/* ---- drag ---- */
+let drag=null;
+const at=e=>{const r=$('vc').getBoundingClientRect(),b=box(S,own());return[((e.clientX-r.left)/r.width*1440-SH())/1440*(S.ph==='cp'?b.W:1280),((e.clientY-r.top)/r.height*542-OY)/mh(b)*(S.ph==='cp'?b.H:392)]};
+$('vc').addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;e.preventDefault();push();drag=h.dataset.e;$('vc').setPointerCapture(e.pointerId)});
+$('vc').addEventListener('pointermove',e=>{if(!drag)return;const b0=box(S,own()),b=S.ph!=='aau'?b0:{k:b0.k,W:1280,H:392,x:F2(b0.x),y:G2(b0.y),w:F2(b0.w),h:G2(b0.h)},[x,y]=at(e),C=(v,a,z)=>Math.max(a,Math.min(z,Math.round(v)));
+ if(S.ph==='cp'){const k=b.k+'.';
+  if(drag==='l'){const n=C(x,0,b.x+b.w-100),R=b.x+b.w;setKey(k+'x',n);setKey(k+'w',R-n)}
+  if(drag==='r')setKey(k+'w',C(x-b.x,100,b.W-b.x));
+  if(drag==='t'){const n=C(y,0,b.y+b.h-100),R=b.y+b.h;setKey(k+'y',n);setKey(k+'h',R-n)}
+  if(drag==='b')setKey(k+'h',C(y-b.y,100,b.H-b.y));
+ }else if(b.k==='wide'){const sd=b.W-b.x-b.w,cd=S.p43==='on'&&S.route==='on'&&S.rgi==='off';
+  if(drag==='l')cd?setKey('wide_left',C(x,0,b.W-sd-300)):setKey('wide_side',C(x,0,400));
+  if(drag==='r')setKey('wide_side',C(b.W-x,0,Math.min(400,cd?b.W-b.x-300:400)));
+  if(drag==='t')setKey('wide_top',C(y,0,b.y+b.h-100));
+  if(drag==='b')setKey('wide_bottom',C(b.H-y,0,b.H-b.y-100));
+ }else{const c=b.x+b.w/2;
+  if(drag==='l'||drag==='r')setKey('safe_w',C(Math.abs(x-c)*2,60,b.W));
+  if(drag==='t'){const R=b.y+b.h,n=C(y,0,R-60);setKey('safe_h',R-n);setKey('safe_y',n)}
+  if(drag==='b'){const t=b.y;setKey('safe_y',t);setKey('safe_h',C(y-t,60,b.H-t))}}
+ render()});
+for(const t of['pointerup','pointercancel'])$('vc').addEventListener(t,()=>drag=null);
+
+$('undo').onclick=()=>{if(hist.length){S.own=JSON.parse(hist.pop());bad='';render()}};
+$('reset').onclick=()=>{push();delete S.own[ok()];bad='';render()};
+$('cfg').addEventListener('focus',push);
+$('cfg').oninput=()=>{S.own[ok()]=parse($('cfg').value);render()};
+$('all').onchange=$('ghost').onchange=$('bez').onchange=draw;
+async function copy(b,src,name){try{await navigator.clipboard.writeText($(src).textContent);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($(src));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Ctrl+C'}setTimeout(()=>b.textContent=name,1800)}
+$('copy').onclick=()=>copy($('copy'),'cmd','Copy command');
+$('copyall').onclick=()=>copy($('copyall'),'btext','Copy all');
+$('mid').onclick=()=>{const m=midv();if(!m)return;push();if(S.ph==='cp'){setKey(m.b.k+'.x',m.x);setKey(m.b.k+'.w',m.R-m.x)}else setKey('wide_left',m.x*1280/m.b.W);render()};
+
+const good=d=>{if(!d||!UNITS[d.unit]||!d.own)return null;const o={};
+ for(const k in d.own){const[u,p]=k.split('/');if(p==='aa'){o[u+'/aaw']??=d.own[k]}else o[k]=d.own[k]}
+ return Object.assign({},DEF,d,{own:o})};
+function start(d){let l;try{l=JSON.parse(localStorage.getItem('vc-tuner'))}catch{}S=good(d)||good(l)||structuredClone(DEF);modes();render()}
+const ro=new ResizeObserver(draw);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+ro.observe($('vc'));
+}
+</script></body></html>
