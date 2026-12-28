@@ -1,5 +1,7 @@
 # Logging: how to collect logs for a bug report
 
+> This page describes **5.8.2 and older**. For 5.9 see [LOGGING_v5.9.md](LOGGING_v5.9.md).
+
 If something does not work, the logs are what make it possible to find the cause. A report without logs usually cannot be solved. Collecting them takes a few minutes and needs only an SD card (or a USB stick).
 
 ## 1. Open the Smartphone settings

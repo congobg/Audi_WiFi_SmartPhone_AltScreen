@@ -1,5 +1,7 @@
 # Settings
 
+> This page describes **5.8.2 and older**. For 5.9 see [SETTINGS_v5.9.md](SETTINGS_v5.9.md).
+
 All options of the mod are in one place, the **Smartphone** settings page. Nothing needs a PC: every row works from the MMI.
 
 ## Where to find it

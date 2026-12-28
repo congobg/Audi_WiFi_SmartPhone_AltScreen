@@ -1,3 +1,11 @@
+[![Release](https://img.shields.io/github/v/release/congobg/Audi_WiFi_SmartPhone_AltScreen?label=release&color=blue&cacheSeconds=3600)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/congobg/Audi_WiFi_SmartPhone_AltScreen/total?label=downloads&color=brightgreen)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases)
+![Audi](https://img.shields.io/badge/Audi-A3%20%7C%20A4%20%7C%20Q2%20%7C%20Q7%20%7C%20TT-BB0A30?logo=audi&logoColor=white)
+![Head unit](https://img.shields.io/badge/head%20unit-MHI2%20%7C%20MHI2Q%20%7C%20MHS2-blue)
+![CarPlay](https://img.shields.io/badge/Apple-CarPlay-black?logo=apple&logoColor=white)
+![Android Auto](https://img.shields.io/badge/Android-Auto-3DDC84?logo=androidauto&logoColor=white)
+[![Telegram](https://img.shields.io/badge/Telegram-dr__dashboard-26A5E4?logo=telegram&logoColor=white)](https://t.me/dr_dashboard)
+
 # Audi_WiFi_SmartPhone_AltScreen
 
 ### ⚠️ Warning
@@ -7,7 +15,7 @@ Remove the other mod completely first, or leave this one alone.
 
 **Project smartphone screens (CarPlay / Android Auto) over Wi‑Fi onto the Audi virtual cockpit — an "altscreen" with touch input and handwriting recognition.**
 
-MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5 v5.8.2 (tag v5.8-27)
+MHI2Q (QualComm) MHI2 (nVidia) MHS2 (nVidia) QNX 6.5. Released: [v5.9](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9), 28.12.2026
 
 A hook pack for the stock **MHI2Q** (QualComm), **MHI2** (nVidia) and **MHS2** (nVidia) head units in Audi vehicles that extends the factory CarPlay / Android Auto stack with wireless projection, a second display rendered on the virtual cockpit, route guidance on the VC and HUD, MMI touchpad control of the phone screen, and handwriting on the phone keyboard.
 
@@ -37,8 +45,12 @@ Thank you for understanding! 🙏
 
 - **[Installation](docs/INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
 - **[Connect for the first time](docs/FIRST_CONNECTION.md)**: basic instructions what to do after you installed this mod.
-- **[Settings](docs/SETTINGS.md)**: every option on the Smartphone settings page, with values and what each one does.
-- **[Logging](docs/LOGGING.md)**: how to collect logs and send them with a bug report.
+- **[Settings](docs/SETTINGS_v5.9.md)**: every page of the Addons menu, with values and what each one does. For 5.8.2 and older: [Settings](docs/SETTINGS.md).
+- **[AirPlay and YouTube](docs/AIRPLAY_YOUTUBE.md)**: how to use them, controls and limits.
+- **[VC area tuner](docs/VC_AREA_TOOL.md)**: move the phone's turn card and arrival time on the virtual cockpit, on your computer.
+- **[Cluster editor (Expert mode)](docs/EXPERT_MODE.md)**: the same on the MMI itself.
+- **[Cluster config files](docs/cluster_cfg.md)**: every key of `cp_cluster.cfg` and `aa_cluster720.cfg`.
+- **[Logging](docs/LOGGING_v5.9.md)**: how to collect logs and send them with a bug report. For 5.8.2 and older: [Logging](docs/LOGGING.md).
 - **[Changelog](docs/ChangeLog.md)**: history of the most significant changes.
 
 ## 📦 Source
@@ -51,9 +63,62 @@ Don't take my word for the packs being clean. They are yours to inspect, and tod
  
 ---
 
+## 🆕 New in 5.9
+
+**[Download 5.9](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9)**, released 28.12.2026. The MHS2 packs (2035 and 1622) are not part of this release; 5.8.2 is the latest for them.
+
+- **One Addons menu** with a page for each part, under Settings and in the Connection manager
+- **Wireless status**: the MMI says why a phone does not connect, and what to do
+- **AirPlay** (experimental): the iPhone's screen on the MMI. It might have issues during calls
+- **YouTube** (experimental): its own app on the MMI, no phone needed. It needs internet, a lot of it
+- **Android Auto on the virtual cockpit**: turn card position, no double turn card, lane guidance, tuning over USB too
+- **CarPlay on the virtual cockpit**: the car icon stays in the middle with the turn card at a side
+- **VC area tuner**: place the turn card and arrival time for your car
+- **Cluster editor (Expert mode)**: edit the virtual cockpit areas on the MMI itself, then share the results
+- **Modules**: switch off the parts you do not need
+- Many fixes for connection, sound and calls, among them the missing sound with iOS 18
+- **More head units**: A3 8V trains 5153 and 5169 (pack 5089), and US train 3345 (pack 3347)
+- **US install cards** fixed for the US region
+
+Problems with AirPlay and YouTube: feel free to report them, but they go to the backlog for next year.
+
+**Not in this release:** the MHS2 packs, the Color FIS fixes for MHS2, a build for AU57x (A6 / A7), and a build for the TT. I have no TT cluster to test with, so **TT testers are needed**.
+
+Everything in the [Changelog](docs/ChangeLog.md).
+
+![Addons in the MMI settings](Pictures/Settings_Addons.png)
+
+![Addons, Cluster page](Pictures/Settings_Addons_Cluster.png)
+
+![Addons, Wireless page](Pictures/Settings_Addons_Wireless.png)
+
+![Three examples of the Wireless status text, put together in one picture](Pictures/Settings_Addons_Wireless_Status.png)
+
+### VC area tuner
+
+![VC area tuner](Pictures/VC_area_tool.png)
+
+Choose your unit, phone and navigation app, drag the blue area and save the lines on an SD card. In the car, **Addons → Cluster → Load cluster test files** takes them.
+
+**[Open the VC area tuner](https://congobg.github.io/Audi_WiFi_SmartPhone_AltScreen/Tools/VC_area/)** · [How to use it](docs/VC_AREA_TOOL.md)
+
+### Cluster editor (Expert mode)
+
+![Expert mode on the MMI](Pictures/Expert_Mode.png)
+
+The same without a computer, in **Addons → Cluster → Cluster editor (Expert mode)**: move the area on the MMI, see where the turn card, the arrival time and the car icon go, and save. **Copy to SD** puts your values on a card, so you can [share them](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/issues). [How it works](docs/EXPERT_MODE.md)
+
+### AirPlay
+
+![Main menu with AirPlay](Pictures/AirPlay_Main_Menu.png)
+
+![Picking the car under Screen Mirroring on the iPhone](Pictures/AirPlay_Start.gif)
+
+Pick the car under Screen Mirroring, and the iPhone's screen is on the MMI. For use while parked: [how to use it](docs/AIRPLAY_YOUTUBE.md).
+
 ## Screenshots
 
-### Smartphone settings — Connection manager → Options
+### Smartphone settings in 5.8.2 — Connection manager → Options
 
 ![CarPlay available](Pictures/CP_AVAILABLE.png)
 
@@ -77,7 +142,7 @@ WLAN on
 
 Set default phone
 
-### Smartphone entry under Settings (MENU → right function key)
+### Smartphone entry under Settings in 5.8.2 (MENU → right function key)
 
 ![Settings entry 1](Pictures/ScreenShot_20140901_000631_ETC_DESKTOP_WITH_HISTORY_MAI_prOn.png)
 
@@ -103,7 +168,12 @@ Added support for A4/A5/Q5 color fis
 | **AA cluster at 720p over Wi‑Fi** | Android Auto map on the VC also over Wi‑Fi (1280×720). |
 | **Route guidance (RGI) on VC & HUD** | The phone navigation's next turn on the virtual cockpit and the head‑up display — arrow box, distance, street name. |
 | **VC extras** | Cover art, phone tab (incoming / outgoing calls, contacts), vehicle data to the iPhone, low‑fuel offer held back while CarPlay is guiding. |
-| **Smartphone menu** | Full settings screen under Connection manager → Options, and also under Settings (MENU → right function key). 26 languages. |
+| **Settings menu** | 5.9: **Addons**, under Settings → MMI settings and under Connection manager → Options, a page for each part. 5.8.2: one Smartphone page in the same two places. 26 languages. |
+| **Turn card position** | Where the phone's own turn card and arrival time sit on the cluster: Left / Centre / Right with CarPlay, Right / Centre with Android Auto (5.9). |
+| **Wireless status** (5.9) | The MMI says why a phone does not connect wirelessly, and what to do. |
+| **AirPlay** (5.9, experimental) | The iPhone's screen on the MMI. For use while parked. |
+| **YouTube** (5.9, experimental) | YouTube's TV app on the MMI, over Wi‑Fi or the car's SIM. Uses a lot of data. For use while parked. |
+| **Modules** (5.9) | Whole parts of the mod can be switched off. |
 | **Wi‑Fi / USB icons** | Each phone row in the Connection manager shows how it is connected. |
 | **No "phone left in car" reminder** for wireless phones | Reminder kept only for USB phones. |
 | **Keep Wi‑Fi when plugged in** | Choice: move to USB, or stay on Wi‑Fi. |
@@ -135,30 +205,37 @@ A short press of MENU / NAV / MEDIA / TEL / RADIO opens a chosen CarPlay/AA dest
 
 "Always the next turn" / "Straight arrow while the turn is far" / "Box closed until near"; when "near" starts (Early / Medium / Late).
 
+### 📐 VC area tuner (5.9)
+
+A page for your computer that shows the virtual cockpit with the phone's turn card, arrival time and car icon. Drag the area and get the lines for `cp_cluster.cfg` (CarPlay) or `aa_cluster720.cfg` (Android Auto). Load them from an SD card in **Addons → Cluster**. [Open the tuner](https://congobg.github.io/Audi_WiFi_SmartPhone_AltScreen/Tools/VC_area/) · [How to use it](docs/VC_AREA_TOOL.md)
+
 ### 💾 Logging page & Copy logs to SD
 
-A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copies every log, `sloginfo`, system logs and cores to `<card>/Smartphone_logs/<date>/`.
+A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copies every log, `sloginfo`, system logs and cores to `<card>/Smartphone_logs/<date>/`. It also brings the saved logs of the last drives.
 
 ---
 
 ## ✅ Supported head units (trains)
 
+The links load the 5.9 packs, except where a row says 5.8.2. Checksums are on the [release page](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9).
+
 | Pack | Train | Platform | Status |
 | --- | --- | --- | --- |
-| **[3638 (A4/A5/Q5/Q7)](Release/3638.zip?raw=true)** | MHI2Q_ER_AUG22_P3638 | Harman/QualComm (`mhi2q`) | Main QC test car; wireless CarPlay/AA, cluster map, RGI, menu, Handwrite recognition, RVC teardown fix, Satellite map overlay fix — confirmed in car |
-| **[5092 (A4/A5/Q5/Q7)](Release/5092.zip?raw=true)** | MHI2Q_ER_AUG22_P5092 | Harman/QualComm (`mhi2q`) |  Full feature set confirmed in car |
-| **[3346 (A4/A5/Q5/Q7)](Release/3346.zip?raw=true)** | MHI2_ER_AUG22_K3346 | Harman/nVidia (`mhi2`) | Full feature set confirmed in car |
-| **[5088 (Q2)](Release/5088.zip?raw=true)** | MHI2_ER_AU276_P5088 | Harman/nVidia (`mhi2`) | Q2; full feature set in car |
-| **[5089 (A3)](Release/5089.zip?raw=true)** | MHI2_ER_AU37x_P5089 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car |
-| **[4203 (A3)]((Release/4203.zip?raw=true))** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |**
-| **[2035 MHS2 (A4/A5/Q5)](Release/2035.zip?raw=true)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **SD install** added, [manual install here](Release/Manual_Install/2035.zip?raw=true). |
+| **[3638 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3638.zip)** | MHI2Q_ER_AUG22_P3638 | Harman/QualComm (`mhi2q`) | Main QC test car; wireless CarPlay/AA, cluster map, RGI, menu, Handwrite recognition, RVC teardown fix, Satellite map overlay fix — confirmed in car |
+| **[5092 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5092.zip)** | MHI2Q_ER_AUG22_P5092 | Harman/QualComm (`mhi2q`) |  Full feature set confirmed in car |
+| **[3346 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3346.zip)** | MHI2_ER_AUG22_K3346 | Harman/nVidia (`mhi2`) | Full feature set confirmed in car |
+| **[5088 (Q2)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5088.zip)** | MHI2_ER_AU276_P5088 | Harman/nVidia (`mhi2`) | Q2; full feature set in car |
+| **[5089 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5089.zip)** | MHI2_ER_AU37x_P5089<br>MHI2_ER_AU37x_?5153<br>MHI2_ER_AU37x_?5169 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car on the 5089. The 5153 and 5169 have the same unit software, not tested in car yet |
+| **[4203 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/4203.zip)** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
+| **[2035 MHS2 (A4/A5/Q5), 5.8.2](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.8.2/2035.zip)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **SD install** added, [manual install here](Release/Manual_Install/2035.zip?raw=true). |
 
 ## 🚧 Experimental support head units (trains)
 | Pack | Train | Platform | Status |
 | --- | --- | --- | --- |
-| **[3347 (A4/A5/Q5/Q7)](Experimental/3347.zip?raw=true)** | MHI2_US_AUG22_K3347 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
-| **[5087 (A4/A5/Q5/Q7)](Experimental/5087.zip?raw=true)** | MHI2Q_US_AUG22_P5087 | Harman/QualComm (`mhi2q`) | Not tested in car, only build tests |
-| **[5107 (A3)]((Experimental/5107.zip?raw=true))** | MHI2_US_AU37x_P5107 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+| **[3347 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3347.zip)** | MHI2_US_AUG22_K3347<br>MHI2_US_AUG22_?3345 | Harman/nVidia (`mhi2`) | 3347: tested by at least one user. 3345: not tested in car yet |
+| **[5087 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5087.zip)** | MHI2Q_US_AUG22_P5087 | Harman/QualComm (`mhi2q`) | Not tested in car, only build tests |
+| **[5107 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5107.zip)** | MHI2_US_AU37x_P5107 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+| **[1622 (MHS2 CN), 5.8.2](Experimental/1622.zip?raw=true)** | MHS2_CN_AU_K1622 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
 
 **Uninstaller** -> [Here](Release/SD_UNINSTALL.zip?raw=true)
 
@@ -171,9 +248,12 @@ Using the uninstall SD will remove them too.
 ## 🔮 Roadmap
 
 - **AltScreen over MOST to the semi virtual cockpit (MHS2 P2035)** — the MHS2 has a semi VC fed over the MOST bus rather than a full virtual cockpit, so the cluster map has to be carried to the instrument cluster over MOST. Planned, not started.
-- **Other systems support** - planned to add TT to the support list but that might take time as MIB3 is next
+- **MHS2 Color FIS** fixes
+- **AU57x** (A6 / A7) build
+- **AirPlay and YouTube**: reported problems, for example calls during AirPlay (next year)
+- **Other systems support** - MIB3 is next
 - **HWR** support for Andorid Auto
-- **TT** support
+- **TT** build: I have no TT cluster to test with, so **testers are needed**
 - Hide apple keyboard while HRW is used
 - Stability fixes as issues are discovered. Daily use on MHI2Q 3638.
 - Adapt Luka Spatial audio once i get amp so i can veriry my merge is working. I dont recommend parts of both projects at the same time.
@@ -203,7 +283,7 @@ The mod ships with a full host and car test. As of 16.12.2026:
 | Old full regression list (`claude/test_list.md`) | **98 items, 56 checklist entries** | Last updated 06.12 (v5.4, before the merge); 4 entries ticked; its licence items are obsolete since 5.7 #52 |
 | `AltScreen.sh check` on the 5092 (14.11.2026 full pack) | **102 OK, 0 warn, 0 fail** | No newer full count; the script is `Smartphone.sh check` since 5.7 |
 
-Along the way I discovered many edge cases (cold starts with the cable in, switching between USB and Wi‑Fi, phones plugged in during a wireless session, firmware differences between trains, and more) and addressed them as they appeared. Testing was done on real cars, but it is possible that I have missed something. If you find a problem, please **open a bug report** in the Issues tab with your head unit and train, the phone model and OS version, what you did, and the logs (**Smartphone → Logging → "Copy logs to SD card**").
+Along the way I discovered many edge cases (cold starts with the cable in, switching between USB and Wi‑Fi, phones plugged in during a wireless session, firmware differences between trains, and more) and addressed them as they appeared. Testing was done on real cars, but it is possible that I have missed something. If you find a problem, please **open a bug report** in the Issues tab with your head unit and train, the phone model and OS version, what you did, and the logs (5.9: **Addons → Logging → Copy logs to SD card**; 5.8.2: **Smartphone → Logging → Copy logs to SD card**).
 
 ---
 
@@ -233,7 +313,9 @@ Wireless CarPlay and Android Auto for the Audi MHI2Q and MHI2 head units, and th
 - Virtual MFi: software MFi identity, so wireless CarPlay works without the Apple chip
 - AltScreen: phone map projected onto the virtual cockpit, with hardware crop and scale
 - Handwriting input on the CarPlay keyboard, with on-screen ink and knob-flick key selection
-- Custom Smartphone menu under Settings and Connection manager
+- Custom Addons menu under Settings and Connection manager, with its own connection diagnosis
+- AirPlay receiver and a YouTube app on the MMI
+- VC area tuner for the phone map on the virtual cockpit
 - Boot and Wi-Fi tuning (nothing written to flash at boot, 20 MHz channel, keep Wi-Fi when plugged in)
 - Maneuver renderer rebuilt in C from the original binary
 - Friendly installer (SD card install, uninstall, one-switch disable)
@@ -254,9 +336,9 @@ Anyone who wants to help with testing or code is welcome. Please get in touch!
 
 ### Testing
 Testing is simple:
-1. Install the mod, make the proper [settings](docs/SETTINGS.md)
+1. Install the mod, make the proper settings ([5.9](docs/SETTINGS_v5.9.md), [older](docs/SETTINGS.md))
 2. Test it in the car
-3. Collect the [logs](docs/LOGGING.md)
+3. Collect the logs ([5.9](docs/LOGGING_v5.9.md), [older](docs/LOGGING.md))
 4. Describe any issues in detail and add photos where you can
 5. Note your **MMI software version** and your **phone** (vendor, model and OS version)
 
@@ -279,4 +361,4 @@ See `LICENSE` for third-party credits (notably **LuKa**'s CarPlay patch, the tou
 
 ## Status
 
-Public release — v5.8.2
+Public release: v5.9 (28.12.2026). MHS2 units: v5.8.2.

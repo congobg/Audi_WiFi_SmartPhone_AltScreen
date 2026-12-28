@@ -7,6 +7,9 @@ left on the phone or in the car gets in the way.
 ## Before you start
 
 - In the MMI, Wi-Fi is switched on.
+- The MMI is not connected to another Wi-Fi network (home router, a phone's
+  hotspot). One radio does both jobs, and the phone may drop off.
+- On the iPhone, Personal Hotspot and airplane mode are off.
 - No other phone is connected to the car over Bluetooth or Wi-Fi. Switch
   Bluetooth and Wi-Fi off on any other phone in the car.
 
@@ -32,6 +35,15 @@ Android Auto prompt on the phone.
 
 The car asks the phone to join its Wi-Fi by itself. Do not join the car's
 Wi-Fi by hand.
+
+## If it does not connect (5.9)
+
+Open **Addons > Wireless > Wireless status**. It says in one sentence what is in
+the way and what to do. **Status - the checks** below it shows every step.
+
+![Three examples of the Wireless status text](../Pictures/Settings_Addons_Wireless_Status.png)
+
+All messages: [SETTINGS_v5.9.md](SETTINGS_v5.9.md#wireless-status).
 
 ## When to repeat this
 

@@ -139,13 +139,26 @@ function aaBox(m,f){
   if(card43){if(wl+e<=W-300)l=wl;else o.why='wide_left leaves under 300 px, so the unit ignores it.'}
   return Object.assign(o,{k:'wide',x:l,y:t,w:W-l-e,h:H-t-b});
  }
+ /* #120: Centre (and Left) and the small views have an area of their own each; Right pinned by an old safe_* has only that */
+ const nk=small?'small':pos==='right'?'':'centre',N=(q,lo,hi)=>{const v=nk?c[nk+'_'+q]:undefined;return v>=lo&&v<=hi?v:null};
  let sw=usb?350:311,sh=usb?(U.nv?295:350):(U.nv?262:311),sy=usb?(U.nv?85:-1):(U.nv?75:-1);
  const X=v=>usb&&v>=0?T(v*1440/1280):v,Y=v=>usb&&v>=0?T(v*440/392):v;
  if('safe_w'in c)sw=X(c.safe_w);if('safe_h'in c)sh=Y(c.safe_h);if('safe_y'in c)sy=Y(c.safe_y);
+ const nw=N('w',60,1280),nh=N('h',60,392),nx=N('x',0,1280),ny=N('y',0,392);
+ if(nw!==null)sw=T(nw*W/1280);if(nh!==null)sh=T(nh*H/392);if(ny!==null)sy=T(ny*H/392);
  sw=Math.min(sw,W);sh=Math.min(sh,H);
- let x='safe_x'in c&&c.safe_x>=0?X(c.safe_x):T((W-sw)/2);x=Math.max(0,Math.min(x,W-sw));
+ let x=nx!==null?T(nx*W/1280):'safe_x'in c&&c.safe_x>=0?X(c.safe_x):T((W-sw)/2);x=Math.max(0,Math.min(x,W-sw));
  let y=sy<0?T((H-sh)/2):sy;y=Math.max(0,Math.min(y,H-sh));
- return Object.assign(o,{k:'narrow',x,y,w:sw,h:sh,pin});
+ return Object.assign(o,{k:nk||'centre',x,y,w:sw,h:sh});
+}
+/* an older file: safe_* = one area for every view, and Right does not work. Taken apart into the two areas of their own */
+function apart(f){
+ if(!Object.keys(f).some(k=>/^safe_/.test(k)))return f;
+ const o={};for(const k in f)if(!/^safe_/.test(k))o[k]=f[k];
+ for(const n of['centre','small'])for(const q of'whyx'){let v=f['safe_'+q];if(v===undefined||n+'_'+q in o)continue;
+  if(v<0){if(q!=='y')continue;v=T((392-(o[n+'_h']??(UNITS[S.unit].nv?262:311)))/2)}
+  o[n+'_'+q]=q==='w'||q==='h'?Math.max(60,v):v}
+ return o;
 }
 /* ---- CarPlay: hook_server_info.c cfg_area ---- */
 function cpBox(m,f){
@@ -189,7 +202,7 @@ function areas(){
  if(S.ph==='cp')return[['Wide view',M({view:'wide',route:'off'})],...(S.p111==='on'?[['Wide, phone\u2019s card right',M({view:'wide',route:'on',rgi:'off',pos:'right'})],['Wide, phone\u2019s card left',M({view:'wide',route:'on',rgi:'off',pos:'left'})]]:[]),['Small and Sport view',M({view:S.view==='sport'?'sport':'small'})]];
  const L=[['Right, phone\u2019s card on screen',M({view:'wide',pos:'right',route:'on',rgi:'off',p43:'on'})],
   ['Right, no phone card',M({view:'wide',pos:'right',route:'off',p43:'on'})],
-  ['Centre (and Left)',M({view:'wide',pos:'centre',p43:'on'})],
+  ['Wide, card Centre (and Left)',M({view:'wide',pos:'centre',p43:'on'})],
   ['Small and Sport view',M({view:S.view==='sport'?'sport':'small',p43:'on'})]];
  return L;
 }
@@ -203,7 +216,8 @@ function fields(b){
  if(b.k==='wide'){const F=own(),L=[{k:'wide_side',n:'Side margins',s:'Both sides. Higher moves the card left.',a:0,z:400,v:F.wide_side??(S.ph==='aau'?200:90)}];
   if(S.p43==='on')L.push({k:'wide_left',n:'Left margin with the card on screen',s:'Higher moves the car right.',a:0,z:900,v:F.wide_left??(S.ph==='aau'?510:376)});
   L.push({k:'wide_top',n:'Top margin',a:0,z:290,v:F.wide_top??0},{k:'wide_bottom',n:'Bottom margin',s:'Higher lifts the card and the car.',a:0,z:290,v:F.wide_bottom??50});return L}
- return[{k:'safe_w',n:'Width',a:60,z:1280,v:own().safe_w??F2(b.w)},{k:'safe_h',n:'Height',a:60,z:392,v:own().safe_h??G2(b.h)},{k:'safe_y',n:'Top edge',a:0,z:332,v:own().safe_y??G2(b.y)}];
+ const P=b.k+'_',V=(q,v)=>own()[P+q]??v,w=V('w',F2(b.w)),h=V('h',G2(b.h));
+ return[{k:P+'x',n:'Left edge',s:'Without a value the area is in the middle.',a:0,z:1280-w,v:Math.min(1280-w,V('x',F2(b.x)))},{k:P+'y',n:'Top edge',a:0,z:392-h,v:Math.min(392-h,V('y',G2(b.y)))},{k:P+'w',n:'Width',a:60,z:1280,v:w},{k:P+'h',n:'Height',a:60,z:392,v:h}];
 }
 function push(){hist.push(JSON.stringify(S.own));if(hist.length>100)hist.shift()}
 function setKey(k,v){
@@ -211,10 +225,15 @@ function setKey(k,v){
  if(S.ph==='cp'){const[a,p]=k.split('.'),c=Object.keys(F).length?F:structuredClone(UNITS[S.unit].cp);
   const o=structuredClone(c),b=box(a.startsWith('card')?S:Object.assign({},S,{view:a,route:'off'}),own()),q=[b.x,b.y,b.w,b.h],i='xywh'.indexOf(p);
   q[i]=v;q[2]=Math.min(q[2],b.W-q[0]);q[3]=Math.min(q[3],b.H-q[1]);o[a]=q;S.own[ok()]=o;return}
- F[k]=v;S.own[ok()]=F;
+ /* the first value of your own: the car's file is not read any more, so its height goes along */
+ if(!Object.keys(F).length&&S.ph==='aaw')Object.assign(F,apart(UNITS[S.unit].aa));
+ F[k]=v;
+ const m=/^(centre|small)_([wh])$/.exec(k);
+ if(m){const e=m[1]+(m[2]==='w'?'_x':'_y'),z=(m[2]==='w'?1280:392)-v;if(e in F)F[e]=Math.min(F[e],z)}
+ S.own[ok()]=F;
 }
 /* ---- the file as text ---- */
-const AK=['density','margin_w','margin_h','safe_w','safe_h','safe_x','safe_y','wide_side','wide_left','wide_top','wide_bottom','fps','hold_ms','stable_top','stable_bottom','stable_left','stable_right'];
+const AK=['density','margin_w','margin_h','safe_w','safe_h','safe_x','safe_y','centre_x','centre_y','centre_w','centre_h','small_x','small_y','small_w','small_h','wide_side','wide_left','wide_top','wide_bottom','fps','hold_ms','stable_top','stable_bottom','stable_left','stable_right'];
 const lines=o=>Object.entries(o).map(([k,v])=>k+' = '+(Array.isArray(v)?v.join(' '):v)).join('\n'),text=()=>lines(own());
 let bad='';
 function parse(t){
@@ -223,7 +242,9 @@ function parse(t){
   if(i<1){b.push(l);continue}
   if(kind()==='cp'){if(k==='wide'||k==='small'||k==='card_right'||k==='card_left'){const n=v.split(/\s+/).map(Number);n.length===4&&n.every(Number.isInteger)?o[k]=n:b.push(l)}else if(/^(fps|view_anim_ms|url_\w+)$/.test(k))o[k]=v;else b.push(l)}
   else if(AK.includes(k)&&/^-?\d+$/.test(v))o[k]=+v;else b.push(l)}
- bad=b.length?'Not understood, the unit skips it too: '+b.join('; '):'';return o;
+ bad=b.length?'Not understood, the unit skips it too: '+b.join('; '):'';
+ if(kind()==='aa'&&Object.keys(o).some(k=>/^safe_/.test(k))){bad+=(bad?' ':'')+'This file had safe_ lines: one area for every view, and Right did not work. They are taken apart here into centre_ and small_.';return apart(o)}
+ return o;
 }
 
 /* ---- drawing ---- */
@@ -292,7 +313,9 @@ function checks(b,card,eta,car){
 
 /* the left edge that puts the car in the middle: it follows the edge by half */
 function midv(){
- const b=box(S,own()),p=phone(S,b),cp=S.ph==='cp';if(cp?b.k==='small':b.k!=='wide'||!p.card||S.p43!=='on')return null;
+ const b=box(S,own()),p=phone(S,b),cp=S.ph==='cp';
+ if(!cp&&b.k!=='wide'){const k=b.k+'_x';return k in own()&&Math.abs(b.x-T((b.W-b.w)/2))>1?{drop:k}:null}
+ if(cp?b.k==='small':b.k!=='wide'||!p.card||S.p43!=='on')return null;
  if(cp&&!p.card)return null;
  const R=b.x+b.w,x=Math.max(0,Math.min(R-(cp?500:Math.ceil(500*b.W/1280)),Math.round(b.x-2*(p.car[0]-b.W/2))));return{b,x,R};
 }
@@ -312,14 +335,13 @@ function builds(){
 let shape='';
 function panel(){
  const b=box(S,own()),usb=S.ph==='aau',F=fields(b),D=UNITS[S.unit],id=F.map(f=>f.k).join();
- $('vt').textContent=S.ph==='cp'?(S.view!=='wide'?'Small and Sport area':b.k==='card_right'?'Wide area, phone\u2019s card right':b.k==='card_left'?'Wide area, phone\u2019s card left':'Wide view area'):b.k==='wide'?'Wide area (position Right)':'Narrow area (Centre, Left, Small, Sport)';
+ $('vt').textContent=S.ph==='cp'?(S.view!=='wide'?'Small and Sport area':b.k==='card_right'?'Wide area, phone\u2019s card right':b.k==='card_left'?'Wide area, phone\u2019s card left':'Wide view area'):b.k==='wide'?'Wide area (position Right)':b.k==='small'?'Small and Sport area':'Wide area (position Centre)';
  let n='';
  if(S.ph==='cp')n=`Picture ${b.W} × ${b.H}. All values in its pixels.`+(b.k.startsWith('card')?' The unit makes this area from the wide one while the phone\u2019s card is on screen; a value here fixes it.':'');
  else{n=usb?'Over USB the picture is 1440 × 440. The numbers stay those of the Wi-Fi picture (1280 × 392) and are scaled, so the unit\u2019s one file moves Wi-Fi and USB alike. This page keeps the two apart, so each can get its own built-in values. The USB defaults, 200 and 510, are in the build with #114; the file works over USB from #112. ':'Picture 1280 × 392. ';
-  if(b.k==='narrow')n+='Careful: a width, height or top edge in your own file fixes this one area for every position and view, so Right stops working. ';
-  else if(b.pin)n='';
-  if(S.pos==='left')n+='Android Auto has no Left, so it shows as Centre. ';
-  if(!usb&&Object.keys(own()).length&&Object.keys(D.aa).length)n+='With your own file the car\u2019s file is not read (here safe_h = 270 for Centre and Small).'}
+  if(b.k==='small')n+='Small and Sport share this area. ';
+  if(b.k!=='wide')n+='Needs 5.9 (#120): older builds skip the '+b.k+'_ lines. ';
+  if(S.view==='wide'&&S.pos==='left')n+='Android Auto has no Left, so it shows as Centre. '}
  $('note').textContent=n;
  if(id!==shape){shape=id;$('rows').replaceChildren(...F.map(f=>{const r=document.createElement('div');r.className='row';const i='f_'+f.k.replace('.','_');
    r.innerHTML=`<label for="${i}">${f.n}<small>${f.k.replace('.',': ')}${f.s?'. '+f.s:''}</small></label><input type="number" id="${i}" min="${f.a}" max="${f.z}"><input type="range" min="${f.a}" max="${f.z}" aria-label="${f.n}" style="grid-column:1/-1">`;
@@ -332,7 +354,7 @@ function panel(){
  const cp=S.ph==='cp',path='/mnt/ota/app/'+(cp?'cp_cluster.cfg':'aa_cluster720.cfg'),t=text();
  $('path').textContent=path;
  if(document.activeElement!==$('cfg'))$('cfg').value=t;$('err').textContent=bad;
- const rec=!cp&&Object.keys(o).some(k=>!/^(wide_|stable_|hold_)/.test(k));
+ const rec=!cp&&Object.keys(o).some(k=>!/^(wide_|centre_|small_|stable_|hold_)/.test(k));
  $('cmd').textContent=t?t.split('\n').map((l,i)=>`echo "${l.replace(/[\\"$`]/g,'\\$&')}" ${i?'>>':'>'} ${path}`).join('\n'):`rm -f ${path}`;
  $('eff').textContent=cp?'Takes effect when the iPhone connects again.':!t?'No file on the unit: the defaults apply.':rec?'Takes effect when the phone connects again.':'Takes effect in about 2 seconds, while the phone stays connected.';
  $('undo').disabled=!hist.length;$('reset').disabled=!t;
@@ -369,10 +391,11 @@ $('vc').addEventListener('pointermove',e=>{if(!drag)return;const b0=box(S,own())
   if(drag==='r')setKey('wide_side',C(b.W-x,0,Math.min(400,cd?b.W-b.x-300:400)));
   if(drag==='t')setKey('wide_top',C(y,0,b.y+b.h-100));
   if(drag==='b')setKey('wide_bottom',C(b.H-y,0,b.H-b.y-100));
- }else{const c=b.x+b.w/2;
-  if(drag==='l'||drag==='r')setKey('safe_w',C(Math.abs(x-c)*2,60,b.W));
-  if(drag==='t'){const R=b.y+b.h,n=C(y,0,R-60);setKey('safe_h',R-n);setKey('safe_y',n)}
-  if(drag==='b'){const t=b.y;setKey('safe_y',t);setKey('safe_h',C(y-t,60,b.H-t))}}
+ }else{const P=b.k+'_',R=b.x+b.w,B=b.y+b.h;
+  if(drag==='l'){const n=C(x,0,R-60);setKey(P+'w',R-n);setKey(P+'x',n)}
+  if(drag==='r'){setKey(P+'w',C(x-b.x,60,b.W-b.x));setKey(P+'x',b.x)}
+  if(drag==='t'){const n=C(y,0,B-60);setKey(P+'h',B-n);setKey(P+'y',n)}
+  if(drag==='b'){setKey(P+'h',C(y-b.y,60,b.H-b.y));setKey(P+'y',b.y)}}
  render()});
 for(const t of['pointerup','pointercancel'])$('vc').addEventListener(t,()=>drag=null);
 
@@ -380,16 +403,18 @@ $('undo').onclick=()=>{if(hist.length){S.own=JSON.parse(hist.pop());bad='';rende
 $('reset').onclick=()=>{push();delete S.own[ok()];bad='';render()};
 $('cfg').addEventListener('focus',push);
 $('cfg').oninput=()=>{S.own[ok()]=parse($('cfg').value);render()};
+$('cfg').addEventListener('blur',()=>setTimeout(render));
 $('all').onchange=$('ghost').onchange=$('bez').onchange=draw;
 async function copy(b,src,name){try{await navigator.clipboard.writeText($(src).textContent);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($(src));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Ctrl+C'}setTimeout(()=>b.textContent=name,1800)}
 $('copy').onclick=()=>copy($('copy'),'cmd','Copy command');
 $('copyall').onclick=()=>copy($('copyall'),'btext','Copy all');
-$('mid').onclick=()=>{const m=midv();if(!m)return;push();if(S.ph==='cp'){setKey(m.b.k+'.x',m.x);setKey(m.b.k+'.w',m.R-m.x)}else setKey('wide_left',m.x*1280/m.b.W);render()};
+$('mid').onclick=()=>{const m=midv();if(!m)return;push();if(m.drop){const o={...own()};delete o[m.drop];S.own[ok()]=o}else if(S.ph==='cp'){setKey(m.b.k+'.x',m.x);setKey(m.b.k+'.w',m.R-m.x)}else setKey('wide_left',m.x*1280/m.b.W);render()};
 
 const good=d=>{if(!d||!UNITS[d.unit]||!d.own)return null;const o={};
  for(const k in d.own){const[u,p]=k.split('/');if(p==='aa'){o[u+'/aaw']??=d.own[k]}else o[k]=d.own[k]}
  return Object.assign({},DEF,d,{own:o})};
-function start(d){let l;try{l=JSON.parse(localStorage.getItem('vc-tuner'))}catch{}S=good(d)||good(l)||structuredClone(DEF);modes();render()}
+function start(d){let l;try{l=JSON.parse(localStorage.getItem('vc-tuner'))}catch{}S=good(d)||good(l)||structuredClone(DEF);
+ const u=S.unit;for(const k in S.own)if(!k.endsWith('/cp')){S.unit=k.split('/')[0];if(UNITS[S.unit])S.own[k]=apart(S.own[k])}S.unit=u;modes();render()}
 const ro=new ResizeObserver(draw);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 ro.observe($('vc'));

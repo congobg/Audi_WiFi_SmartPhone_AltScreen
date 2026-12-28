@@ -9,14 +9,28 @@
 
 ### Which pack
 
+Download it from the [5.9 release](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9). The MHS2 packs (`2035.zip`, `1622.zip`) are not part of 5.9; use [2035](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.8.2/2035.zip) and [1622](../Experimental/1622.zip?raw=true) from 5.8.2.
+
 | Pack | Unit (train) |
 |---|---|
 | `3638.zip` | MHI2Q_ER_AUG22_P3638, MHI2Q_ER_AUG22_K3868 |
 | `5092.zip` | MHI2Q_ER_AUG22_P5092, MHI2Q_ER_AUG22_K5092 |
 | `3346.zip` | MHI2_ER_AUG22_K3346, MHI2_ER_AUG22_P3346 |
-| `5089.zip` | MHI2_ER_AU37x_K5089, MHI2_ER_AU37x_P5089 |
+| `5089.zip` | MHI2_ER_AU37x_K5089, MHI2_ER_AU37x_P5089<br>MHI2_ER_AU37x_P5153, MHI2_ER_AU37x_K5153, MHI2_ER_AU37x_P5169, MHI2_ER_AU37x_K5169 |
 | `4203.zip` | MHI2_ER_AU37x_K4203, MHI2_ER_AU37x_P4203 |
-| `2035.zip` | MHS2_ER_AU_P2035 |
+| `5088.zip` | MHI2_ER_AU276_P5088 |
+| `2035.zip` (5.8.2) | MHS2_ER_AU_P2035 |
+
+Experimental. `3347.zip` has been tested by at least one user, the others have had build tests only:
+
+| Pack | Unit (train) |
+|---|---|
+| `3347.zip` | MHI2_US_AUG22_K3347, MHI2_US_AUG22_P3347<br>MHI2_US_AUG22_K3345, MHI2_US_AUG22_P3345 |
+| `5087.zip` | MHI2Q_US_AUG22_P5087 |
+| `5107.zip` | MHI2_US_AU37x_P5107 |
+| `1622.zip` (5.8.2) | MHS2_CN_AU_K1622 |
+
+The trains 5153, 5169 and 3345 are new in 5.9 and need that pack; an older card does not list them. For US units use 5.9 too: its update description is fixed for the US region.
 
 [photo: where to read the train / software version on the unit]
 
@@ -43,7 +57,9 @@ SD card (root)
 
 Do not rename or move any of these files. Do not put the files inside another folder.
 
-Optional: a folder `flags/` next to `Smartphone.sh` (for example `scripts/final/flags/`) with empty files named after control files switches those options on at install (see [SETTINGS.md](SETTINGS.md), "Advanced").
+Optional: a folder `flags/` next to `Smartphone.sh` (for example `scripts/final/flags/`) with empty files named after control files switches those options on at install (see [SETTINGS.md](SETTINGS.md), "Advanced"). Your own `cp_cluster.cfg` or `aa_cluster720.cfg` from the [VC area tuner](VC_AREA_TOOL.md) can go into the same folder.
+
+An update keeps your settings. The install does not touch them.
 
 ---
 
@@ -153,6 +169,7 @@ After the install, the script is at `/mnt/ota/app/Smartphone.sh`. Run it with `s
 
 ```sh
 sh /mnt/ota/app/Smartphone.sh check         # state of the mod (read only)
+sh /mnt/ota/app/Smartphone.sh flags         # copy settings files from a "flags" folder on the SD card
 sh /mnt/ota/app/Smartphone.sh start         # link and start (done at every boot)
 sh /mnt/ota/app/Smartphone.sh stop          # stop and unlink
 sh /mnt/ota/app/Smartphone.sh uninstall     # stock boot hook and drivers back
@@ -172,14 +189,21 @@ sh /mnt/ota/app/Smartphone.sh purge         # remove the prepared tree
 
    `/tmp/.sf_features` lists the active parts (for example `v3 altscreen rgi wcp aaw`). `check` should show the links, the processes and the control files without failures.
 
-2. Open the settings: **MENU → Settings → MMI settings → System maintenance → Smartphone** (see [SETTINGS.md](SETTINGS.md)).
-   [photo: the Smartphone entry]
+2. Open the settings:
+   - **5.9:** **MENU → Settings → MMI settings → Addons** (see [SETTINGS_v5.9.md](SETTINGS_v5.9.md))
+   - 5.8.2 and older: **MENU → Settings → MMI settings → System maintenance → Smartphone** (see [SETTINGS.md](SETTINGS.md))
+
+   ![MMI settings with the Addons row](../Pictures/Settings_Addons.png)
 
 3. On every phone, **forget the car** in the Bluetooth list and pair it again.
 
 4. Connect a phone. Wireless CarPlay and Android Auto start over Bluetooth and then run over the car's Wi-Fi.
 
-If something does not work, see [LOGGING.md](LOGGING.md) and open a bug report.
+Step by step: [FIRST_CONNECTION.md](FIRST_CONNECTION.md).
+
+If a phone does not connect, look at **Addons → Wireless → Wireless status** (5.9). It says what is in the way.
+
+If something does not work, see [LOGGING_v5.9.md](LOGGING_v5.9.md) (5.8.2: [LOGGING.md](LOGGING.md)) and open a bug report.
 
 ---
 
