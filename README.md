@@ -1,10 +1,12 @@
 [![Release](https://img.shields.io/github/v/release/congobg/Audi_WiFi_SmartPhone_AltScreen?label=release&color=blue&cacheSeconds=3600)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/congobg/Audi_WiFi_SmartPhone_AltScreen/total?label=downloads&color=brightgreen)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases)
-![Audi](https://img.shields.io/badge/Audi-A3%20%7C%20A4%20%7C%20Q2%20%7C%20Q7%20%7C%20TT-BB0A30?logo=audi&logoColor=white)
+![Audi](https://img.shields.io/badge/Audi-Q2%20%7C%20A3%20%7C%20A4%20%7C%20A5%20%7C%20Q5%20%7C%20Q7-BB0A30?logo=audi&logoColor=white)
 ![Head unit](https://img.shields.io/badge/head%20unit-MHI2%20%7C%20MHI2Q%20%7C%20MHS2-blue)
 ![CarPlay](https://img.shields.io/badge/Apple-CarPlay-black?logo=apple&logoColor=white)
 ![Android Auto](https://img.shields.io/badge/Android-Auto-3DDC84?logo=androidauto&logoColor=white)
 [![Telegram](https://img.shields.io/badge/Telegram-dr__dashboard-26A5E4?logo=telegram&logoColor=white)](https://t.me/dr_dashboard)
+[![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate?hosted_button_id=C4FQMGSD4WMNY)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-congobgk-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/congobgk)
 
 # Audi_WiFi_SmartPhone_AltScreen
 
