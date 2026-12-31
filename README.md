@@ -326,6 +326,7 @@ Wireless CarPlay and Android Auto for the Audi MHI2Q and MHI2 head units, and th
 ## 🙏 Credits
  
 - **LuKa** ([`mib2q-carplay-rgi`](https://github.com/luka-dev/mib2q-carplay-rgi)) — the CarPlay patch (`com.luka.carplay`) this project builds on and is compared against: the hook and Java fixes (U2a / U2b / U2c), the touch cursor (`CursorPad`, `PadGestures`), the D-pad (`TouchpadController`), the display-manager blend fix (`patchdm`), the turn-preview core.
+- **hxsseeb** ([`mib2q-carplay-rgi#109`](https://github.com/luka-dev/mib2q-carplay-rgi/pull/109)): the console-key hook (`RgiButtonAccess` and `ButtonListener` wrapper) that console-key mapping builds on.
 - **chefranov** ([`mhi2-au37x-carplay`](https://github.com/chefranov/mhi2-au37x-carplay)) — the HARMAN/NVIDIA AU37x (A3 8V) CarPlay build used as the reference for the A3 / NVIDIA train: the cover-art pipeline (`coverart_hook.jar`), the instrument-cluster `Picture_Upload_Download` coding finding.
 - **sq5** — the Android Auto next-turn bridge (`com.sq5.aa.luka`) that feeds Android Auto route guidance into the same Java state as CarPlay RGI (`RGI.jar`).
 - **MockMFi** ([`MockMFi-main`](https://github.com/AltusRossouw/MockMFI)) — the software MFi library (`libmfi`) used for the software MFi identity.
