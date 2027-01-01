@@ -44,8 +44,8 @@ Thank you for understanding! 🙏
 ## 📖 Documentation
 
 - **[Installation](docs/INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
-- **[Connect for the first time](docs/FIRST_CONNECTION.md)**: basic instructions what to do after you installed this mod.
 - **[Settings](docs/SETTINGS_v5.9.md)**: every page of the Addons menu, with values and what each one does. For 5.8.2 and older: [Settings](docs/SETTINGS.md).
+- **[Connect for the first time](docs/FIRST_CONNECTION.md)**: basic instructions what to do after you installed this mod.
 - **[AirPlay and YouTube](docs/AIRPLAY_YOUTUBE.md)**: how to use them, controls and limits.
 - **[VC area tuner](docs/VC_AREA_TOOL.md)**: move the phone's turn card and arrival time on the virtual cockpit, on your computer.
 - **[Cluster editor (Expert mode)](docs/EXPERT_MODE.md)**: the same on the MMI itself.
@@ -324,11 +324,13 @@ Wireless CarPlay and Android Auto for the Audi MHI2Q and MHI2 head units, and th
 ## 🙏 Credits
  
 - **LuKa** ([`mib2q-carplay-rgi`](https://github.com/luka-dev/mib2q-carplay-rgi)) — the CarPlay patch (`com.luka.carplay`) this project builds on and is compared against: the hook and Java fixes (U2a / U2b / U2c), the touch cursor (`CursorPad`, `PadGestures`), the D-pad (`TouchpadController`), the display-manager blend fix (`patchdm`), the turn-preview core.
+- **hxsseeb** ([`mib2q-carplay-rgi#109`](https://github.com/luka-dev/mib2q-carplay-rgi/pull/109)): the console-key hook (`RgiButtonAccess` and `ButtonListener` wrapper) that console-key mapping builds on.
 - **chefranov** ([`mhi2-au37x-carplay`](https://github.com/chefranov/mhi2-au37x-carplay)) — the HARMAN/NVIDIA AU37x (A3 8V) CarPlay build used as the reference for the A3 / NVIDIA train: the cover-art pipeline (`coverart_hook.jar`), the instrument-cluster `Picture_Upload_Download` coding finding.
 - **sq5** — the Android Auto next-turn bridge (`com.sq5.aa.luka`) that feeds Android Auto route guidance into the same Java state as CarPlay RGI (`RGI.jar`).
 - **MockMFi** ([`MockMFi-main`](https://github.com/AltusRossouw/MockMFI)) — the software MFi library (`libmfi`) used for the software MFi identity.
 - **QNX Software Systems** — QNX 6.5 SDP toolchain used to build for the head units.
 - Apple CarPlay, Android Auto, Audi, MMI, Virtual Cockpit and other names are trademarks of their respective owners. This project is not affiliated with or endorsed by them.
+
 
 ## 🤝 Support & contributing
 

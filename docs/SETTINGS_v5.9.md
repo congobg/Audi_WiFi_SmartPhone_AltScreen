@@ -4,6 +4,39 @@
 
 All options of the mod are in one menu, **Addons**, with a page for each part. Nothing needs a PC: every row works from the MMI.
 
+## Before you start: cars with a charge-only USB port
+
+![Left: a USB socket marked CHARGE ONLY. Right: a socket with two data USB ports](../Pictures/USB.png)
+
+If the car's USB socket is **charge only** (left in the picture), two things must be done:
+
+1. **Code the car** - the adaptations below, in control unit `5F`.
+2. **Set *MFi source* to *Software*** on the [Wireless](#wireless) page.
+
+## MMI mandatory coding
+
+**GPS maps on dashboard for Cars with Color FIS (not virtual cockpit)**
+
+- `5F` → Adaptation → `dashboard display configuration` → `navigation_map_transmission_mode` → `MOST_Streaming`
+- `5F` → Adaptation → `dashboard display configuration` → `navigation_map_compression_mode` → `H264`
+- `5F` → Adaptation → `dashboard display configuration` → `navigation_map_Resolution` → `resolution_1`
+- `5F` → Adaptation → `dashboard display configuration` → `crossroad_detail_map_transmission_mode` → `MOST_Streaming`
+- `5F` → Adaptation → `dashboard display configuration` → `crossroad_detail_map_compression_mode` → `H264`
+
+###### H264 or RLE is accepted
+
+**Audi Smartphone Interface**
+
+- `5F` → Adaptation → `vehicle configuration` → `Apple DIO` → `enable CarPlay`
+- `5F` → Adaptation → `vehicle configuration` → `Google GAL` → `enable Android Auto`
+- `5F` → Adaptation → `interface for external media, activation` → `Connection 1` → `activated`
+## Before you start: all cars
+MMI must have all needed FSC/FEC/SWAP codes in order to work
+Apple DIO and Google GAL are 60800 and 60900.
+Cars w/o usb never ever have these from factory so they must be added.
+
+***THIS MOD WILL NO ADD THEM***
+
 ## Where to find it
 
 Two places open the same menu, with the same rows and values:
