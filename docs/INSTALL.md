@@ -32,8 +32,6 @@ Experimental. `3347.zip` has been tested by at least one user, the others have h
 
 The trains 5153, 5169 and 3345 are new in 5.9 and need that pack; an older card does not list them. For US units use 5.9 too: its update description is fixed for the US region.
 
-Is your car a US import that runs an **ER** train, and the unit refuses the card with a *variant conflict* (USA / ROW EUROPE)? See [US cars converted to EU firmware](CONVERTED_US_CARS.md).
-
 [photo: where to read the train / software version on the unit]
 
 ---

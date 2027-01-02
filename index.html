@@ -47,11 +47,11 @@ nav a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min
 @media(max-width:600px){nav b{width:100%}nav{gap:0 14px}nav a{font-size:16px}.vc{width:124%;margin-left:-12%;-webkit-mask:none;mask:none}}
 </style>
 <header class="top"><div class="w">
-<nav aria-label="Page"><b>Smartphone AltScreen</b><a href="#features">Features</a><a href="#download">Download</a><a href="#install">Install</a><a href="#video">Next</a><a href="#questions">FAQ</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen">GitHub</a></nav>
+<nav aria-label="Page"><b>Smartphone AltScreen</b><a href="#features">Features</a><a href="#download">Download</a><a href="#install">Install</a><a href="#diagnosis">Next</a><a href="#questions">FAQ</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen">GitHub</a></nav>
 <div class="hero">
 <h1>Your phone’s map, on the virtual cockpit</h1>
 <p>Wireless CarPlay and Android Auto for older Audi head units, with the map and the next turn in front of the driver. Free, and installed from an SD card.</p>
-<div class="cta"><a class="btn" href="#download">Find your pack (5.9)</a><a class="btn" href="#install">How to install</a></div>
+<div class="cta"><a class="btn" href="#download">Find your pack (5.9 stable)</a><a class="btn" href="#install">How to install</a></div>
 </div></div>
 <figure class="cl"><svg class="vc" viewBox="0 0 2046 600" role="img" aria-label="Audi virtual cockpit with the phone's map between the two dials: a blue route, the next turn and its distance, and the arrival time">
 <defs><clipPath id="c"><path d="M700 122H1880V525H700z"/></clipPath></defs>
@@ -67,6 +67,7 @@ nav a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min
 .warn{background:var(--panel);padding-block:22px}.warn .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 32px;align-items:baseline}.warn h2{font-size:26px}.warn p{margin:0;max-width:85ch}
 @media(max-width:760px){.warn .w{grid-template-columns:minmax(0,1fr)}}
 </style>
+<aside class="warn"><div class="w"><h2>Tested on real hardware</h2><p>I test on real head units and in real cars. If I don’t have the software of your unit, I would rather not add a pack that only might work. The few packs I could not test myself are marked as experimental. Your train is missing? You can help with <a href="#collect">files from your unit</a> and with testing.</p></div></aside>
 <aside class="warn"><div class="w"><h2>Start from stock software</h2><p>If another AltScreen, Wi-Fi or similar mod was ever on your unit, reinstall the original MMI software first. Leftovers from other mods cause many of the problems people report, and can leave the unit in a bad state.</p></div></aside>
 
 <style>
@@ -100,7 +101,7 @@ nav a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min
 </div></div></section>
 
 <section><div class="w fis"><figure><img src="site/color-fis.webp" alt="Satellite map from CarPlay on the colour driver display between the dials" width="756" height="406" loading="lazy"></figure>
-<div><h2>No virtual cockpit? The colour FIS works too</h2><p>On A4, A5 and Q5 cars with the colour driver information display, the CarPlay map can show there instead, sized for that screen.</p><p>For now this is on the A4 with train 3638. Android Auto on the FIS has not been tested yet.</p></div></div></section>
+<div><h2>No virtual cockpit? The colour FIS works too</h2><p>On A4, A5 and Q5 cars with the colour driver information display, the CarPlay map can show there instead, sized for that screen.</p><p>In 5.9 this is on train 3638. More trains are in the <a href="#diagnosis">latest builds</a>.</p></div></div></section>
 
 <style>
 .dark{background:#111;color:#fff}.dark a{color:#fff}
@@ -130,16 +131,26 @@ nav a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min
 #packs{list-style:none;margin:20px 0 0;padding:0;border-top:3px solid var(--ink)}
 #packs li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.6fr) auto;gap:6px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
 #packs h3{font-size:22px}#packs span{color:var(--soft);font-size:15px}
-.dl{background:var(--red);color:#fff}.dl.ex{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.dls{display:grid;gap:8px}.dl{background:var(--red);color:#fff}.dl.ex{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.collect{margin-top:28px;padding:24px clamp(18px,3vw,32px);background:var(--panel);border-left:5px solid var(--red);border-radius:6px}.collect ol{margin:12px 0 0;padding-left:22px;max-width:75ch}.collect li{margin-top:6px}.collect .btn{margin-top:18px}
 .after{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px}.after a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:820px){#packs li{grid-template-columns:minmax(0,1fr)}.dl{width:100%}}
 </style>
 <section id="download"><div class="w">
 <h2>Find the pack for your head unit</h2>
 <p>Packs go by the train, which is the software version name in the MMI. Your car model alone is not enough. The update checks the train on most units and refuses a pack that doesn’t match, so never force one.</p>
+<p><b>5.9 is the stable release.</b> Take it if you are not sure. <b>Latest build</b> is newer and has <a href="#diagnosis">what came after 5.9</a>, but it has had less testing and can change without notice.</p>
 <div class="find"><label for="q">Your train</label><input id="q" type="search" placeholder="MHI2Q_ER_AUG22_P3638, or 3638" autocomplete="off" spellcheck="false"><p id="msg" role="status"></p></div>
 <ul id="packs"></ul>
-<div class="after"><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9">Release 5.9 with checksums</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/SD_UNINSTALL.zip">Uninstall card (63 KB)</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/Manual_Install/2035.zip">2035 manual install (5.8.2)</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/blob/main/docs/ChangeLog.md">What’s new in 5.9</a></div>
+<aside class="collect" id="collect"><h3>Your train is not in the list?</h3>
+<p>Collect the files of your unit with this card and send them to me. I will add support on a best-effort basis: no promises and no dates.</p>
+<ol><li>Unzip it to the root of an empty FAT32 SD card with at least 0.5 GB free.</li>
+<li>Run it <a href="#install">like an install</a>. It is listed as Smartphone Collect and takes a few minutes. Leave the card in until it has finished.</li>
+<li>On your computer, zip the folder inside <code>Smartphone_collect</code> on the card.</li>
+<li><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/issues">Open an issue</a> with your train, car and year, and send me the zip on Telegram: <a href="https://t.me/dr_dashboard">@dr_dashboard</a>.</li></ol>
+<p>The card installs nothing and only copies the unit’s system files: no contacts, pairings or VIN. For MHI2 and MHI2Q units, not for MHS2.</p>
+<a class="btn dl" href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Tools/SD_COLLECT.zip">SD_COLLECT.zip, 8 KB</a></aside>
+<div class="after"><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9">Stable release 5.9 with checksums</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/tree/main/Release">Latest builds: Release</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/tree/main/Experimental">Latest builds: Experimental</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/SD_UNINSTALL.zip">Uninstall card (63 KB)</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/Manual_Install/2035.zip">2035 manual install (5.8.2)</a><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/blob/main/docs/ChangeLog.md">What’s new in 5.9</a></div>
 </div></section>
 
 <style>
@@ -194,8 +205,17 @@ nav a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min
 <p class="both"><b>For use while parked.</b> The mod does not switch the picture off when the car moves. Don’t watch or operate it while driving; in many countries that is illegal. AirPlay and YouTube don’t run together: starting one ends the other.</p>
 </div></section>
 
-<section id="status" style="background:var(--panel)"><div class="w fis"><figure><img src="site/wireless-status.webp" alt="Wireless status on the MMI with three messages: the car's Wi-Fi is off, CarPlay is switched off for this car on the iPhone, the phone is not picked for wireless" width="1024" height="480" loading="lazy"><figcaption>Three possible messages, put together in one picture. The MMI shows the one that applies.</figcaption></figure>
+<section id="status"><div class="w fis"><figure><img src="site/wireless-status.webp" alt="Wireless status on the MMI with three messages: the car's Wi-Fi is off, CarPlay is switched off for this car on the iPhone, the phone is not picked for wireless" width="1024" height="480" loading="lazy"><figcaption>Three possible messages, put together in one picture. The MMI shows the one that applies.</figcaption></figure>
 <div><h2>Not connecting? The MMI says why</h2><p>If something blocks the wireless connection, the new Wireless status row names the cause and what to do about it: the car’s Wi-Fi is off, CarPlay is switched off on the iPhone, or the phone isn’t picked yet.</p><p><b>New in 5.9.</b></p></div></div></section>
+
+<section id="diagnosis" style="background:var(--panel)"><div class="w fis"><figure><img src="site/diagnosis.webp" alt="Diagnosis page on the MMI: ten steps on the left, the first one marked as a fault. On the right: CarPlay is not coded in this car, certain, what is seen and what to do. A Repair button below." width="1024" height="480" loading="lazy"><figcaption>The car’s coding is the fault here, and the Repair button can write it.</figcaption></figure>
+<div><h2>After 5.9: the MMI finds the fault itself</h2><p><b>Addons → Diagnosis</b> checks ten steps, from the car’s coding to the map on the cluster. It names what is in the way, how sure it is and what to do. Repair fixes what can be fixed from the MMI, and only while the car stands.</p><p>It also tells you when an activation code (FEC) is missing, or when another Wi-Fi network saved in the MMI can disturb the phone.</p><p><b>Not in the stable 5.9.</b> It is in the <a href="#download">latest builds</a>, and so is everything below. The page is in English only for now.</p></div></div>
+<div class="w"><div class="two">
+<div><h3>Coding at install</h3><p>After an install, CarPlay and Android Auto are switched on in the car’s coding, without a diagnostic tester. Restart the MMI once more and they are active. Only on MHI2 and MHI2Q units; an MHS2 still needs a tester. Missing FECs are not added, and uninstalling does not change the coding back.</p></div>
+<div><h3>Phone map on more colour FIS cars</h3><p>Trains 5092 and 3346 work, and the map on the MHS2 (2035) is fixed too.</p></div>
+<div><h3>Zoom with two fingers</h3><p>Spread or pinch two fingers on the MMI touchpad to zoom the map, in CarPlay and Android Auto. It works in Cursor mode.</p></div>
+<div><h3>Train 5152</h3><p>The latest 5092 build also takes MHI2Q_ER_AUG22_P5152, for example in the Q5. Not tested in a car yet.</p></div>
+</div><p><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen#-since-59-in-the-latest-builds">Everything since 5.9</a></p></div></section>
 
 <section id="tuner"><div class="w fis"><figure><img src="site/vc-area.webp" alt="VC area tuner: a picture of the virtual cockpit with the phone's turn card, arrival time and car icon, and a blue area to drag" width="1236" height="778" loading="lazy"></figure>
 <div><h2>Move the turn card to where you want it</h2><p>The VC area tuner is a page for your computer. Pick your unit, phone and navigation app, drag the blue area, and see where the turn card, the arrival time and the car icon land on the virtual cockpit. Save the finished lines as a file on an SD card.</p><p>In the car, choose <b>Addons → Cluster → Load cluster test files</b>. <b>Remove cluster test files</b> brings the built-in positions back.</p><p><b>New in 5.9.</b></p><p><a href="https://congobg.github.io/Audi_WiFi_SmartPhone_AltScreen/Tools/VC_area/"><b>Open the VC area tuner</b></a> · <a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/blob/main/docs/VC_AREA_TOOL.md">How to use it</a></p></div></div></section>
@@ -213,13 +233,13 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:18px 
 .qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 56px}@media(max-width:820px){.qa{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="questions"><div class="w qa"><h2>Good to know before you start</h2><div class="faq">
-<details open><summary>What does it change on the unit?</summary><p>Its files sit beside the stock software and are linked in at every start. Three files on the flash are changed, all at install time: <code>lsd.sh</code>, <code>servicemgrmibhigh</code> and, where the touch cursor needs it, <code>libdm_modMain.so</code>.</p></details>
+<details open><summary>What does it change on the unit?</summary><p>Its files sit beside the stock software and are linked in at every start. Three files on the flash are changed, all at install time: <code>lsd.sh</code>, <code>servicemgrmibhigh</code> and, where the touch cursor needs it, <code>libdm_modMain.so</code>. The builds after 5.9 can also switch on CarPlay and Android Auto in the car’s coding, on MHI2 and MHI2Q units.</p></details>
 <details><summary>How do I remove it, or switch it off?</summary><p>The uninstall card puts the stock files back. To only switch the mod off, put a file named <code>sf_disable</code> on an SD card or USB stick and start the unit with it inserted. A file named <code>sf_enable</code> brings it back.</p></details>
 <details><summary>Are there locked features or a licence check?</summary><p>No. Everything described here works as released, with no time limits. You are welcome to inspect the packs.</p></details>
 <details><summary>Why is the source not published?</summary><p>Too many resellers take community work and give nothing back. Developers who want to contribute can ask for access.</p></details>
 <details><summary>Can I sell installations?</summary><p>This is for enthusiasts and for people bringing an older car up to date. The licence covers noncommercial use only. Resellers get no support, and their bug reports are closed.</p></details>
 <details><summary>Something doesn’t work. What should I send?</summary><p>Open Addons → Logging → Copy logs to SD card (in 5.8.2: Smartphone → Logging). Then <a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/issues">open an issue</a> with the logs, your train, the phone model and its OS version, and what you did.</p></details>
-<details><summary>What is planned next?</summary><p>Colour FIS fixes for MHS2 units, a build for AU57x (A6, A7), and one for the TT. There is no TT cluster to test with, so <a href="https://t.me/dr_dashboard">TT testers are needed</a>. Later: handwriting in Android Auto, and the phone map over MOST for MHS2 units. No dates.</p></details>
+<details><summary>What is planned next?</summary><p>First a stable release of <a href="#diagnosis">what is in the latest builds now</a>: Diagnosis, coding at install, and the phone map on more colour FIS cars, MHS2 included. Then a build for AU57x (A6, A7), and one for the TT. There is no TT cluster to test with, so <a href="https://t.me/dr_dashboard">TT testers are needed</a>. Later: handwriting in Android Auto. No dates.</p></details>
 </div></div></section>
 </main>
 
@@ -231,35 +251,37 @@ footer small{display:block;margin-top:44px;padding-top:20px;border-top:1px solid
 </style>
 <footer><div class="w"><div class="end">
 <div><h2>Free, and tested in real cars</h2><p>Testers and developers are welcome. If it made your car better, a coffee helps the work go on.</p><a class="btn" href="https://buymeacoffee.com/congobgk">Buy me a coffee</a><a class="btn" href="https://t.me/dr_dashboard">Telegram @dr_dashboard</a></div>
-<div><h3>Built with work by</h3><p><a href="https://github.com/luka-dev/mib2q-carplay-rgi">LuKa</a>, the CarPlay patch this builds on<br><a href="https://github.com/chefranov/mhi2-au37x-carplay">chefranov</a>, the A3 and NVIDIA reference<br>sq5, the Android Auto next-turn bridge<br><a href="https://github.com/AltusRossouw/MockMFI">MockMFi</a>, the software MFi library<br><a href="https://github.com/hxsseeb">hxsseeb</a>, the console-key hook</p></div>
+<div><h3>Built with work by</h3><p><a href="https://github.com/luka-dev/mib2q-carplay-rgi">LuKa</a>, the CarPlay patch this builds on<br><a href="https://github.com/chefranov/mhi2-au37x-carplay">chefranov</a>, the NVIDIA turn card render idea<br>sq5, the Android Auto next-turn bridge<br><a href="https://github.com/AltusRossouw/MockMFI">MockMFi</a>, the software MFi library<br><a href="https://github.com/hxsseeb">hxsseeb</a>, the console-key hook</p></div>
 </div><small>By Congo. <a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/blob/main/docs/LICENSE">PolyForm Noncommercial License 1.0.0</a>. Not affiliated with or endorsed by Audi, Apple, Google or YouTube. Their names are trademarks of their owners. You install this at your own risk.</small></div></footer>
 
 <script>
 {
 const $=i=>document.getElementById(i), repo='https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/';
+// Stable = the release with this tag. Latest build = Release/<n>.zip, for ex:1 Experimental/<n>.zip, on main.
+// neu = trains that only the latest build accepts.
 // Next release: change the tag here, the sizes below, and "5.9" in the text above.
 const tag='5.9', rel=repo+'releases/download/'+tag+'/';
 // One row per pack. trains = the names the pack accepts. ex:1 = experimental. old + url = not in this release, link to the latest one that has it.
 const packs=[
 {n:'3638',cars:'A4, A5, Q5, Q7',trains:['MHI2Q_ER_AUG22_P3638','MHI2Q_ER_AUG22_K3868'],s:'Main test car. Confirmed in car.',mb:25.6},
-{n:'5092',cars:'A4, A5, Q5, Q7',trains:['MHI2Q_ER_AUG22_P5092','MHI2Q_ER_AUG22_K5092'],s:'Full feature set confirmed in car.',mb:25.7},
+{n:'5092',cars:'A4, A5, Q5, Q7',trains:['MHI2Q_ER_AUG22_P5092','MHI2Q_ER_AUG22_K5092'],neu:['MHI2Q_ER_AUG22_P5152','MHI2Q_ER_AUG22_K5152'],s:'Full feature set confirmed in car on the 5092. The 5152 needs the latest build and is not tested in a car yet.',mb:25.7},
 {n:'3346',cars:'A4, A5, Q5, Q7',trains:['MHI2_ER_AUG22_K3346','MHI2_ER_AUG22_P3346'],s:'Full feature set confirmed in car.',mb:24.9},
 {n:'5089',cars:'A3 8V',trains:['MHI2_ER_AU37x_P5089','MHI2_ER_AU37x_K5089','MHI2_ER_AU37x_P5153','MHI2_ER_AU37x_K5153','MHI2_ER_AU37x_P5169','MHI2_ER_AU37x_K5169'],s:'Full feature set confirmed in car on the 5089. 5153 and 5169 have the same unit software, not tested in a car yet.',mb:25},
 {n:'4203',cars:'A3 8V, older software',trains:['MHI2_ER_AU37x_P4203','MHI2_ER_AU37x_K4203'],s:'Same base as the 5089.',mb:25},
 {n:'5088',cars:'Q2',trains:['MHI2_ER_AU276_P5088','MHI2_ER_AU276_K5088'],s:'Full feature set in car.',mb:25},
-{n:'2035',cars:'A4, A5, Q5 with MHS2',trains:['MHS2_ER_AU_P2035'],s:'Wireless CarPlay, Android Auto and console keys. No cluster map yet, and Wi-Fi is less stable.',old:'5.8.2',url:repo+'releases/download/5.8.2/2035.zip',mb:7.2},
+{n:'2035',cars:'A4, A5, Q5 with MHS2',trains:['MHS2_ER_AU_P2035'],s:'Wireless CarPlay, Android Auto and console keys. Wi-Fi is less stable. The map on the colour FIS is fixed in the latest build.',old:'5.8.2',url:repo+'releases/download/5.8.2/2035.zip',mb:7.2},
 {n:'3347',cars:'A4, A5, Q5, Q7 (US)',trains:['MHI2_US_AUG22_K3347','MHI2_US_AUG22_P3347','MHI2_US_AUG22_K3345','MHI2_US_AUG22_P3345'],s:'Experimental: the 3347 is tested by at least one user, the 3345 not in a car yet.',ex:1,mb:25},
 {n:'5087',cars:'A4, A5, Q5, Q7 (US)',trains:['MHI2Q_US_AUG22_P5087','MHI2Q_US_AUG22_K5087'],ex:1,mb:25.7},
 {n:'5107',cars:'A3 (US)',trains:['MHI2_US_AU37x_P5107','MHI2_US_AU37x_K5107'],ex:1,mb:25},
-{n:'1622',cars:'MHS2 (China)',trains:['MHS2_CN_AU_K1622'],ex:1,old:'5.8.2',url:repo+'raw/main/Experimental/1622.zip',mb:7.2}];
+{n:'1622',cars:'MHS2 (China)',trains:['MHS2_CN_AU_K1622'],ex:1,old:'5.8.2',url:repo+'raw/baf5e31f4731d148eceaf7a59662664eddd3326cd7a4fb8d15a5309d52a0c0ff/Experimental/1622.zip',mb:7.2}];
 const has=(x,t)=>{x=x.toUpperCase();return x.includes(t)||t.includes(x)};
-const row=p=>`<li><h3>${p.cars}</h3><code>${p.trains.join('<br>')}</code><span>${p.s||'Experimental: only build-tested, never run in a car.'}${p.old?' Not in '+tag+', so this is '+p.old+'.':''}</span><a class="btn dl${p.ex?' ex':''}" href="${p.url||rel+p.n+'.zip'}">${p.n}.zip, ${p.mb} MB</a></li>`;
+const row=p=>`<li><h3>${p.cars}</h3><code>${p.trains.join('<br>')}${p.neu?'<br>'+p.neu.join('<br>'):''}</code><span>${p.s||'Experimental: only build-tested, never run in a car.'}${p.old?' Not in '+tag+'; the first button is '+p.old+'.':''}</span><div class="dls"><a class="btn dl${p.ex?' ex':''}" href="${p.url||rel+p.n+'.zip'}">${p.n}.zip, ${p.old||tag}${p.ex?'':' stable'}, ${p.mb} MB</a><a class="btn dl ex" href="${repo}raw/main/${p.ex?'Experimental':'Release'}/${p.n}.zip">${p.n}.zip, latest build</a></div></li>`;
 const show=()=>{
  const t=$('q').value.toUpperCase().replace(/[\s-]+/g,'_').replace(/^_+|_+$/g,'');
  // A full name pasted with a trailing part (e.g. ..._P3638_MU0917) still matches.
- const hit=t?packs.filter(p=>p.trains.some(x=>has(x,t))):packs;
+ const hit=t?packs.filter(p=>p.trains.concat(p.neu||[]).some(x=>has(x,t))):packs;
  $('packs').innerHTML=hit.map(row).join('');
- $('msg').textContent=!t?'':!hit.length?'No pack for this train yet. Don’t install one made for another train.':hit.length==1?'This pack matches.':hit.length+' packs match. Type more of the train name.';
+ $('msg').textContent=!t?'':!hit.length?'No pack for this train yet. Don’t install one made for another train. You can collect your unit’s files with the card below.':hit.length==1?(hit[0].trains.some(x=>has(x,t))?'This pack matches.':'Only the latest build of this pack takes this train, not the stable one.'):hit.length+' packs match. Type more of the train name.';
 };
 $('q').addEventListener('input',show);show();
 

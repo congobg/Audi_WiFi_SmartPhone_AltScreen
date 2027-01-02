@@ -10,6 +10,12 @@
 
 # Audi_WiFi_SmartPhone_AltScreen
 
+### 🚗 Tested on real hardware
+
+What sets this project apart is that I test on real head units and in real cars. If I don't have the software of your unit, I would rather not add a pack that only *might* work. Please don't take it as a lack of interest: it is your car, and I want to be sure first. The few packs that I could not test myself are clearly marked as [experimental](#-experimental-support-head-units-trains).
+
+If your train is not in the list, you can help by [collecting the files from your unit](#-your-train-is-not-in-the-list) and testing. Thank you for your patience! 🙏
+
 ### ⚠️ Warning
 **If you have installed any other mod on this head unit and you are not sure it was fully uninstalled, do not install this one.**
 Mods that touch the same files (boot hooks, `lsd.sh`, the display manager, the Wi-Fi driver) can conflict and leave the unit in a bad state.
@@ -46,14 +52,15 @@ Thank you for understanding! 🙏
 ## 📖 Documentation
 
 - **[Installation](docs/INSTALL.md)**: which pack fits your unit, the SD card layout, and the install from the HMI or by hand over telnet.
-- **[Settings](docs/SETTINGS_v5.9.md)**: every page of the Addons menu, with values and what each one does. For 5.8.2 and older: [Settings](docs/SETTINGS.md).
 - **[Connect for the first time](docs/FIRST_CONNECTION.md)**: basic instructions what to do after you installed this mod.
+- **[Settings](docs/SETTINGS_v5.9.md)**: every page of the Addons menu, with values and what each one does. For 5.8.2 and older: [Settings](docs/SETTINGS.md).
 - **[AirPlay and YouTube](docs/AIRPLAY_YOUTUBE.md)**: how to use them, controls and limits.
 - **[VC area tuner](docs/VC_AREA_TOOL.md)**: move the phone's turn card and arrival time on the virtual cockpit, on your computer.
 - **[Cluster editor (Expert mode)](docs/EXPERT_MODE.md)**: the same on the MMI itself.
 - **[Cluster config files](docs/cluster_cfg.md)**: every key of `cp_cluster.cfg` and `aa_cluster720.cfg`.
 - **[Logging](docs/LOGGING_v5.9.md)**: how to collect logs and send them with a bug report. For 5.8.2 and older: [Logging](docs/LOGGING.md).
 - **[Changelog](docs/ChangeLog.md)**: history of the most significant changes.
+- **[Since 5.9](#-since-59-in-the-latest-builds)**: what the latest builds add, with the Diagnosis page and the coding at install.
 
 ## 📦 Source
  
@@ -118,6 +125,83 @@ The same without a computer, in **Addons → Cluster → Cluster editor (Expert 
 
 Pick the car under Screen Mirroring, and the iPhone's screen is on the MMI. For use while parked: [how to use it](docs/AIRPLAY_YOUTUBE.md).
 
+## 🧪 Since 5.9: in the latest builds
+
+> Not in the stable 5.9. Download the [latest builds](#-supported-head-units-trains) from the train table. They have had less testing and can change without notice. As of 02.01.2027.
+
+- **[Diagnosis page](#-diagnosis-page)**: the MMI checks itself from the coding to the cluster map, says what is in the way, and repairs what it can
+- **[Coding at install](#-coding-at-install-mhi2-and-mhi2q-only)**: CarPlay and Android Auto are switched on in the car's coding by themselves (MHI2 and MHI2Q only)
+- **[SI patch](#-si-patch-experimental)** (experimental, off by default): for cars that do not take the coding or have no FEC
+- **Phone map on the Color FIS** for more trains: 5092 and 3346 work, 5087, 3347 and the A3 are built but not tested in a car
+- **MHS2 (2035): the phone map on the Color FIS is fixed**
+- **Two-finger zoom** of the map on the MMI touchpad, in Cursor mode, for CarPlay and Android Auto
+- **Turn card**: Off, Smartphone or Built-in
+- **Android Auto text size**: a density value for the main screen, QualComm units only, not tested in a car yet
+- **Train MHI2Q_ER_AUG22_P5152** (Q5) is accepted by the latest 5092 build. Not tested in a car yet
+- A short help text for every row of the Addons page
+
+### 🩺 Diagnosis page
+
+![Diagnosis on the MMI: CarPlay is not coded in this car, certain, with a Repair button](Pictures/Diagnosis_Not_Coded.png)
+
+**Addons → Diagnosis** looks at ten steps in the order a phone goes through them: coding and FEC, mod parts, Bluetooth, car Wi-Fi, phone joined, phone picked, receiver, session, sound, cluster map. The first step that is marked is the one to look at.
+
+For each fault it shows the cause, how sure it is (Certain, Likely, Possible), what is seen and what to do. If there are several causes, press the knob for the next one.
+
+| Button | What it does |
+|---|---|
+| **Repair** | Repairs what can be repaired from the MMI: the coding, a USB port coded "charging only", the firewall, wireless switched off. It asks for a second press and works only while the car stands. Restart the MMI afterwards. Coding and USB port: MHI2 and MHI2Q only. |
+| **Look again** | Checks everything again. The page also refreshes by itself while it is open. |
+| **Deep check** | Also looks at the firewall files, other mods and the car's time. Takes up to a minute. |
+| **All facts** | The raw values behind the result. |
+| **Copy logs** | Copies the logs to the SD card. |
+| **Expert** | Test switches that are in no other menu. Change one only if you were asked to. |
+
+It also names two things that are hard to find otherwise: **missing FECs** (USB `00030000`, CarPlay `00060800`, Android Auto `00060900`) and **another Wi-Fi network** saved in the MMI, which can make the sound break up or the phone drop.
+
+Reporting a problem? Add a photo of this page. The page is in English only for now.
+
+### 🔧 Coding at install (MHI2 and MHI2Q only)
+
+CarPlay and Android Auto must be switched on in the car's coding, or the MMI never starts them. Until now that needed a diagnostic tester. The latest builds do it once after an install:
+
+1. Install the pack and let the MMI restart. About 75 seconds after that start it looks at the coding.
+2. If CarPlay or Android Auto is off **and the car has the FEC for it**, it is switched on. If something is written, the USB port is set to iPod too, as CarPlay by cable needs it.
+3. **Restart the MMI once more.** The new coding counts from then on. Addons → Diagnosis shows whether it took.
+
+- It changes the car's own coding in `5F`, the same values a tester writes. **Uninstalling the mod does not change them back.** What was there before and after is in `/mnt/ota/app/Smartphone_coding.log`.
+- If everything is coded already, nothing is written. If you switch it off later, it stays off until the next install.
+- You do not want it? Put an empty file named `coding_off` into the `flags` folder on the card ([how](docs/INSTALL.md#1-prepare-the-sd-card)).
+- **MHS2 (Delphi) units cannot be coded this way.** Use a tester: [the values](docs/SETTINGS_v5.9.md#mmi-mandatory-coding).
+- **FECs are never added.**
+
+### 🔬 SI patch (experimental)
+
+> **Experimental, and off by default.** Tried on the 3638 and 3346 only. Leave it off if CarPlay and Android Auto start without it.
+
+![Diagnosis with the SI patch on: no FEC for CarPlay, but CarPlay still starts](Pictures/Diagnosis_SI_Patched.png)
+
+`smartphone_integrator` (SI) is the MMI program that asks for the coding and the FECs before it lets CarPlay or Android Auto start. With this module the MMI runs a patched copy of it that no longer stops there.
+
+**When to use it**
+
+- Diagnosis still says "not coded" after Repair and a restart: the car does not take the coding.
+- Diagnosis says that a FEC is missing.
+
+**When not to use it**
+
+- Diagnosis shows "Coded + FEC". Then the phone has another problem, and the patch will not help.
+
+**How**
+
+1. Open **Addons → Modules** and switch on **Patch SI on disk (patch_si)**.
+2. Restart the MMI.
+3. Open **Addons → Diagnosis**. The first step should say **SI patched**.
+
+To undo it, switch the row off and restart. The original program is never changed, and neither are the car's coding and FECs. Installing a pack again sets the row back to off.
+
+It works only with the program versions of the trains we know. On any other version nothing is patched and the original keeps running.
+
 ## Screenshots
 
 ### Smartphone settings in 5.8.2 — Connection manager → Options
@@ -155,7 +239,7 @@ Settings list — the Smartphone row
 Opened from Settings
 
 ## Support for Color FIS
-Added support for A4/A5/Q5 color fis
+Added support for A4/A5/Q5 color fis. In 5.9 the phone map works there with the 3638 pack; the other trains are in the [latest builds](#-since-59-in-the-latest-builds).
 
 ![Color FIS](Pictures/Color_FIS.jpg)
 ---
@@ -176,6 +260,8 @@ Added support for A4/A5/Q5 color fis
 | **AirPlay** (5.9, experimental) | The iPhone's screen on the MMI. For use while parked. |
 | **YouTube** (5.9, experimental) | YouTube's TV app on the MMI, over Wi‑Fi or the car's SIM. Uses a lot of data. For use while parked. |
 | **Modules** (5.9) | Whole parts of the mod can be switched off. |
+| **Diagnosis** (latest builds) | Checks every step from the coding to the cluster map, names the fault and repairs what it can. |
+| **Coding at install** (latest builds) | CarPlay and Android Auto are switched on in the car's coding. MHI2 and MHI2Q only. |
 | **Wi‑Fi / USB icons** | Each phone row in the Connection manager shows how it is connected. |
 | **No "phone left in car" reminder** for wireless phones | Reminder kept only for USB phones. |
 | **Keep Wi‑Fi when plugged in** | Choice: move to USB, or stay on Wi‑Fi. |
@@ -219,25 +305,39 @@ A Logging page exposes debug markers as checkboxes. "Copy logs to SD card" copie
 
 ## ✅ Supported head units (trains)
 
-The links load the 5.9 packs, except where a row says 5.8.2. Checksums are on the [release page](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9).
+**5.9 is the stable release.** Take it if you are not sure. The first link in each row loads the 5.9 pack, except where it says 5.8.2. **Latest build** is newer, has [what came after 5.9](#-since-59-in-the-latest-builds), and has had less testing. Checksums are on the [release page](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/tag/5.9).
 
 | Pack | Train | Platform | Status |
 | --- | --- | --- | --- |
-| **[3638 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3638.zip)** | MHI2Q_ER_AUG22_P3638 | Harman/QualComm (`mhi2q`) | Main QC test car; wireless CarPlay/AA, cluster map, RGI, menu, Handwrite recognition, RVC teardown fix, Satellite map overlay fix — confirmed in car |
-| **[5092 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5092.zip)** | MHI2Q_ER_AUG22_P5092 | Harman/QualComm (`mhi2q`) |  Full feature set confirmed in car |
-| **[3346 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3346.zip)** | MHI2_ER_AUG22_K3346 | Harman/nVidia (`mhi2`) | Full feature set confirmed in car |
-| **[5088 (Q2)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5088.zip)** | MHI2_ER_AU276_P5088 | Harman/nVidia (`mhi2`) | Q2; full feature set in car |
-| **[5089 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5089.zip)** | MHI2_ER_AU37x_P5089<br>MHI2_ER_AU37x_?5153<br>MHI2_ER_AU37x_?5169 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car on the 5089. The 5153 and 5169 have the same unit software, not tested in car yet |
-| **[4203 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/4203.zip)** | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
-| **[2035 MHS2 (A4/A5/Q5), 5.8.2](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.8.2/2035.zip)** | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map yet (see Roadmap). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **SD install** added, [manual install here](Release/Manual_Install/2035.zip?raw=true). |
+| **[3638 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3638.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/3638.zip) | MHI2Q_ER_AUG22_P3638 | Harman/QualComm (`mhi2q`) | Main QC test car; wireless CarPlay/AA, cluster map, RGI, menu, Handwrite recognition, RVC teardown fix, Satellite map overlay fix — confirmed in car |
+| **[5092 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5092.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/5092.zip) | MHI2Q_ER_AUG22_P5092 | Harman/QualComm (`mhi2q`) |  Full feature set confirmed in car. The train P5152 needs the latest build and is not tested in a car yet |
+| **[3346 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3346.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/3346.zip) | MHI2_ER_AUG22_K3346 | Harman/nVidia (`mhi2`) | Full feature set confirmed in car |
+| **[5088 (Q2)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5088.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/5088.zip) | MHI2_ER_AU276_P5088 | Harman/nVidia (`mhi2`) | Q2; full feature set in car |
+| **[5089 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5089.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/5089.zip) | MHI2_ER_AU37x_P5089<br>MHI2_ER_AU37x_?5153<br>MHI2_ER_AU37x_?5169 | Harman/nVidia (`mhi2`) | A3 8V; full feature set in car on the 5089. The 5153 and 5169 have the same unit software, not tested in car yet |
+| **[4203 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/4203.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/4203.zip) | MHI2_ER_AU37x_P4203 | Harman/nVidia (`mhi2`) | Older A3 8V build, same Java layer |
+| **[2035 MHS2 (A4/A5/Q5), 5.8.2](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.8.2/2035.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Release/2035.zip) | MHS2_ER_AU_P2035 | Delphi/nVidia | Wireless CarPlay, wireless Android Auto, console keys. No cluster map in 5.8.2; the map on the Color FIS is fixed in the [latest build](#-since-59-in-the-latest-builds). WiFi is not as stable as MHI2. Maybe if external antenna is added same way as on MH2p the situation will improve. **SD install** added, [manual install here](Release/Manual_Install/2035.zip?raw=true). |
 
 ## 🚧 Experimental support head units (trains)
 | Pack | Train | Platform | Status |
 | --- | --- | --- | --- |
-| **[3347 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3347.zip)** | MHI2_US_AUG22_K3347<br>MHI2_US_AUG22_?3345 | Harman/nVidia (`mhi2`) | 3347: tested by at least one user. 3345: not tested in car yet |
-| **[5087 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5087.zip)** | MHI2Q_US_AUG22_P5087 | Harman/QualComm (`mhi2q`) | Not tested in car, only build tests |
-| **[5107 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5107.zip)** | MHI2_US_AU37x_P5107 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
-| **[1622 (MHS2 CN), 5.8.2](Experimental/1622.zip?raw=true)** | MHS2_CN_AU_K1622 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+| **[3347 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/3347.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Experimental/3347.zip) | MHI2_US_AUG22_K3347<br>MHI2_US_AUG22_?3345 | Harman/nVidia (`mhi2`) | 3347: tested by at least one user. 3345: not tested in car yet |
+| **[5087 (A4/A5/Q5/Q7)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5087.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Experimental/5087.zip) | MHI2Q_US_AUG22_P5087 | Harman/QualComm (`mhi2q`) | Not tested in car, only build tests |
+| **[5107 (A3)](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/releases/download/5.9/5107.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Experimental/5107.zip) | MHI2_US_AU37x_P5107 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+| **[1622 (MHS2 CN), 5.8.2](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/baf5e31f4731d148eceaf7a59662664eddd3326cd7a4fb8d15a5309d52a0c0ff/Experimental/1622.zip)**<br>[latest build](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Experimental/1622.zip) | MHS2_CN_AU_K1622 | Harman/nVidia (`mhi2`) | Not tested in car, only build tests |
+
+### 📥 Your train is not in the list?
+
+> [!NOTE]
+> Collect the files of your unit with this card and send them to me. I will add support on a **best-effort** basis: no promises and no dates.
+>
+> **[Download SD_COLLECT.zip](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/raw/main/Tools/SD_COLLECT.zip)** (8 KB)
+>
+> 1. Unzip it to the root of an empty FAT32 SD card with at least 0.5 GB free.
+> 2. Run it like an [install](docs/INSTALL.md#2-install-from-the-hmi-software-update). It is listed as **Smartphone Collect** and takes a few minutes. Don't pull the card out before it has finished.
+> 3. On your computer, zip the folder inside `Smartphone_collect` on the card. If `COLLECT_DONE.txt` is missing in it, the copy was cut short. Send it anyway.
+> 4. [Open an issue](https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/issues) with your train, car and year, and send me the zip on Telegram: [@dr_dashboard](https://t.me/dr_dashboard).
+>
+> The card installs nothing and only copies the unit's system files: no contacts, pairings or VIN. For MHI2 and MHI2Q (Harman) units, **not for MHS2 (Delphi)**.
 
 **Uninstaller** -> [Here](Release/SD_UNINSTALL.zip?raw=true)
 
@@ -249,8 +349,6 @@ Using the uninstall SD will remove them too.
 
 ## 🔮 Roadmap
 
-- **AltScreen over MOST to the semi virtual cockpit (MHS2 P2035)** — the MHS2 has a semi VC fed over the MOST bus rather than a full virtual cockpit, so the cluster map has to be carried to the instrument cluster over MOST. Planned, not started.
-- **MHS2 Color FIS** fixes
 - **AU57x** (A6 / A7) build
 - **AirPlay and YouTube**: reported problems, for example calls during AirPlay (next year)
 - **Other systems support** - MIB3 is next
@@ -285,7 +383,7 @@ The mod ships with a full host and car test. As of 16.12.2026:
 | Old full regression list (`claude/test_list.md`) | **98 items, 56 checklist entries** | Last updated 06.12 (v5.4, before the merge); 4 entries ticked; its licence items are obsolete since 5.7 #52 |
 | `AltScreen.sh check` on the 5092 (14.11.2026 full pack) | **102 OK, 0 warn, 0 fail** | No newer full count; the script is `Smartphone.sh check` since 5.7 |
 
-Along the way I discovered many edge cases (cold starts with the cable in, switching between USB and Wi‑Fi, phones plugged in during a wireless session, firmware differences between trains, and more) and addressed them as they appeared. Testing was done on real cars, but it is possible that I have missed something. If you find a problem, please **open a bug report** in the Issues tab with your head unit and train, the phone model and OS version, what you did, and the logs (5.9: **Addons → Logging → Copy logs to SD card**; 5.8.2: **Smartphone → Logging → Copy logs to SD card**).
+Along the way I discovered many edge cases (cold starts with the cable in, switching between USB and Wi‑Fi, phones plugged in during a wireless session, firmware differences between trains, and more) and addressed them as they appeared. Testing was done on real cars, but it is possible that I have missed something. If you find a problem, please **open a bug report** in the Issues tab with your head unit and train, the phone model and OS version, what you did, and the logs (5.9: **Addons → Logging → Copy logs to SD card**; 5.8.2: **Smartphone → Logging → Copy logs to SD card**). With a build after 5.9, add a photo of **Addons → Diagnosis**.
 
 ---
 
@@ -303,6 +401,8 @@ The stock receivers do the real work. CarPlay video and audio go through the sto
 | `lsd.sh` (HMI start) | Waits for `Smartphone.sh start` to finish, so the HMI sees our jars. |
 | `servicemgrmibhigh` (service manager) | Replaced by a hook that runs `Smartphone.sh start` first, then the stock program. This is where the mod installs itself. |
  
+Builds after 5.9 can also write the car's [coding](#-coding-at-install-mhi2-and-mhi2q-only) (CarPlay, Android Auto, USB port), on MHI2 and MHI2Q units only.
+
 `.sf_disable` does not undo the `patchdm` change. `restoredm`, `uninstall` or a firmware update does.
 
 ## 🛠️ Author
@@ -326,13 +426,12 @@ Wireless CarPlay and Android Auto for the Audi MHI2Q and MHI2 head units, and th
 ## 🙏 Credits
  
 - **LuKa** ([`mib2q-carplay-rgi`](https://github.com/luka-dev/mib2q-carplay-rgi)) — the CarPlay patch (`com.luka.carplay`) this project builds on and is compared against: the hook and Java fixes (U2a / U2b / U2c), the touch cursor (`CursorPad`, `PadGestures`), the D-pad (`TouchpadController`), the display-manager blend fix (`patchdm`), the turn-preview core.
-- **hxsseeb** ([`mib2q-carplay-rgi#109`](https://github.com/luka-dev/mib2q-carplay-rgi/pull/109)): the console-key hook (`RgiButtonAccess` and `ButtonListener` wrapper) that console-key mapping builds on.
 - **chefranov** ([`mhi2-au37x-carplay`](https://github.com/chefranov/mhi2-au37x-carplay)) — the HARMAN/NVIDIA AU37x (A3 8V) CarPlay build used as the reference for the A3 / NVIDIA train: the cover-art pipeline (`coverart_hook.jar`), the instrument-cluster `Picture_Upload_Download` coding finding.
 - **sq5** — the Android Auto next-turn bridge (`com.sq5.aa.luka`) that feeds Android Auto route guidance into the same Java state as CarPlay RGI (`RGI.jar`).
 - **MockMFi** ([`MockMFi-main`](https://github.com/AltusRossouw/MockMFI)) — the software MFi library (`libmfi`) used for the software MFi identity.
+- **hxsseeb** ([`mib2q-carplay-rgi#109`](https://github.com/luka-dev/mib2q-carplay-rgi/pull/109)): the console-key hook (`RgiButtonAccess` and `ButtonListener` wrapper) that console-key mapping builds on.
 - **QNX Software Systems** — QNX 6.5 SDP toolchain used to build for the head units.
 - Apple CarPlay, Android Auto, Audi, MMI, Virtual Cockpit and other names are trademarks of their respective owners. This project is not affiliated with or endorsed by them.
-
 
 ## 🤝 Support & contributing
 
