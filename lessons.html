@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lessons learned - Audi Smartphone AltScreen</title>
+<meta name="description" content="Known problems of the Audi Smartphone AltScreen mod, with possible causes, what to do and the release with the fix.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Sister page of "Smartphone add-on documentation": same paper, ink and Plex lettering. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f3f6,#0f1418);--panel:light-dark(#fff,#171e25);--ink:light-dark(#16202a,#e4e9ee);--muted:light-dark(#52606e,#9aa7b4);--line:light-dark(#cfd7df,#2f3a45);--soft:light-dark(#e6ebf0,#222c35);--accent:light-dark(#0a5aa8,#74b6ff);
+--open:light-dark(#c21f32,#ff6071);--check:light-dark(#a85c0a,#e59a3c);--fixed:light-dark(#2c6f92,#5fb0d6);--other:light-dark(#8b97a3,#6c7985);
+--disp:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:26px}h3{font-size:18px}
+p{margin:.5rem 0}a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:.08em .32em;border-radius:3px;overflow-wrap:anywhere}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}html{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.head{background:var(--panel);border-bottom:1px solid var(--line)}
+.head .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 48px;align-items:center}
+.head p{max-width:46ch}.small{color:var(--muted);font-size:14px}
+.jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}.jump a{padding:8px 0}
+.bar{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr);gap:12px;align-items:center;padding:5px 0;width:100%;font:inherit;font-size:15px;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+.bar:hover>span:first-child{color:var(--accent)}
+.seg{display:flex;gap:2px}
+.seg i{font:500 14px/28px var(--mono);height:28px;text-align:center;color:light-dark(#fff,#0f1418)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:10px 0 0}
+.key span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--c)}
+@media(max-width:820px){.head .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr);font-size:14px}}
+</style>
+<header class="band head"><div class="in">
+<div>
+<h1>Lessons learned</h1>
+<p id="lead">What users report, with every cause we have met so far and what to do about it.</p>
+<p class="small">As of 02.01.2027. "After 5.9" means the fix is in the <a href="./#download">latest builds</a>, not in the stable 5.9.</p>
+<nav class="jump"><a href="./">Project page</a><a href="#symptoms">Symptoms</a><a href="#rules">First steps</a><a href="#ask">What to report</a><a href="#checks">Checks</a></nav>
+</div>
+<div><div id="bars"></div><p class="key" id="key"></p></div>
+</div></header>
+
+<style>
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;margin:14px 0 6px}
+.find input,.find select{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;width:100%}
+.area{margin:28px 0 8px}
+details{background:var(--panel);border:1px solid var(--line);margin-top:-1px}
+summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;cursor:pointer;list-style:none;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary:hover h3{color:var(--accent)}
+details[open] summary{border-bottom:1px solid var(--line)}
+.st{font-size:14px;font-weight:600;color:var(--c);white-space:nowrap}
+.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.body{padding:14px 16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 36px}
+.body h4{font:600 15px var(--disp);color:var(--muted);margin:0 0 4px}
+.body ul{margin:0;padding-left:1.1em}.body li{margin:0 0 8px}
+.tag{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tag.confirmed{color:var(--fixed)}.tag.likely{color:var(--check)}.tag.suspect{color:var(--open)}
+.facts{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:600}.facts span{margin-right:18px}
+#none{padding:20px 0}
+button.b{font:inherit;min-height:44px;padding:8px 14px;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+@media(max-width:720px){.find{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.find input{grid-column:1/-1}.body{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<main>
+<section class="band" id="symptoms"><div class="in">
+<h2>What do you see?</h2>
+<div class="find">
+<input id="q" type="search" placeholder="Search: no sound, black, iOS 18, 5089 ..." aria-label="Search the symptoms">
+<select id="fs" aria-label="State"></select><select id="ff" aria-label="Where the fault came from"></select>
+</div>
+<p class="small" id="count" aria-live="polite"></p>
+<div id="list"></div>
+<div id="none" hidden><p>Nothing matches. Please <a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/issues">open an issue</a> with the points under "What to report".</p><button class="b" id="clear">Clear the search</button></div>
+</div></section>
+
+<style>
+.rules{background:var(--panel);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px;margin-top:18px}
+.grid p{margin:.3rem 0 0}
+</style>
+<section class="band rules" id="rules"><div class="in"><h2>First steps</h2><div class="grid" id="rl"></div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:36px 48px}
+#ql{padding-left:1.2em}#ql li{margin:0 0 8px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:2px 0}td:first-child{font-weight:600}td:last-child::before{content:"Good: ";color:var(--muted)}}
+</style>
+<section class="band"><div class="in two">
+<div id="ask"><h2>What to report</h2><p><a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/issues">Open an issue</a> with:</p><ul id="ql"></ul></div>
+<div id="checks"><h2>Checks on the unit</h2><p>For advanced users, over telnet.</p><table><thead><tr><th>Check</th><th>Command</th><th>Good</th></tr></thead><tbody id="ck"></tbody></table>
+<p class="small">The unit's <code>grep</code> does not take <code>\|</code>: one word per call, or <code>grep -E</code>.</p></div>
+</div></section>
+</main>
+<script>
+{
+const D={
+"areas": [
+{
+"name": "Installing and other mods",
+"items": [
+{
+"title": "Black CarPlay screen or no cluster map right after the install",
+"cause": [
+"[confirmed] The first start after an install unpacks the pack, about 2 minutes. Until then CarPlay and the cluster can stay black."
+],
+"do": [
+"Wait for that start to finish, then judge."
+],
+"release": "",
+"status": "As designed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "black-carplay-screen-or-no-cluster-map"
+},
+{
+"title": "The install runs but nothing is installed",
+"cause": [
+"[confirmed] The install found another mod and stopped on purpose (since 5.8)."
+],
+"do": [
+"Read `Smartphone_foreign.txt` on the card or in `/mnt/ota/app`. Put the stock MMI software back, install again."
+],
+"release": "5.8",
+"status": "Not ours",
+"from": "other mod",
+"units": "all",
+"log": "-",
+"id": "the-install-runs-but-nothing-is-installed"
+},
+{
+"title": "MHS2: \"Parsing of release info failed\", file signature, invalid metainfo",
+"cause": [
+"[likely] The unit checks the card's signature. The MHS2 activator takes that check away, and a firmware update puts it back. At least three users could install after running the activator.",
+"[suspect] A damaged card or download."
+],
+"do": [
+"Run the MHS2 activator (`docs/MHS2_Activate_By_Congo.pdf`), then install our card. After each firmware update again."
+],
+"release": "",
+"status": "Not ours",
+"from": "car",
+"units": "MHS2 2035",
+"log": "#21, #64",
+"id": "mhs2-parsing-of-release-info-failed-file"
+},
+{
+"title": "The card is refused: \"variant conflict\" or \"train is blocked\"",
+"cause": [
+"[confirmed] The train is not in the card's list. Partial firmwares such as S2133 are not.",
+"[confirmed] A US car with EU firmware whose unit is still coded as USA: the card's region does not fit. A second converted car took the card as it is."
+],
+"do": [
+"Update the MMI to a supported train first. S2133 > K2161 > P3241 > K3346 worked for one user.",
+"Converted US car: the region lines in `metainfo2.txt` have to name the USA. See the guide `docs/CONVERTED_US_CARS.md`. Never force a pack onto another train."
+],
+"release": "",
+"status": "As designed",
+"from": "car",
+"units": "all",
+"log": "#33, #34, #51",
+"id": "the-card-is-refused-variant-conflict-or"
+},
+{
+"title": "MHS2: stuck in the red update menu on \"waiting for devices\"",
+"cause": [
+"[suspect] The unit does not leave its update mode. The mod is not started in that state."
+],
+"do": [
+"Open an issue and say which firmware the unit had before and what was ever installed on it. Formatting the card and pulling the fuse did not help so far."
+],
+"release": "",
+"status": "Open",
+"from": "unknown",
+"units": "seen on one MHS2 2035",
+"log": "#41",
+"id": "mhs2-stuck-in-the-red-update-menu"
+},
+{
+"title": "Menus are empty, the connectivity row does nothing, phone functions are missing",
+"cause": [
+"[confirmed] A second wireless CarPlay mod loads its library into the Bluetooth program. Our start script then crashes with it, and the MMI starts without its phone and connectivity apps. The language had nothing to do with it."
+],
+"do": [
+"Remove the other mod completely, or put stock software back. Restart and check that no new `sh` core file appears."
+],
+"release": "5.8 (the install refuses next to this mod)",
+"status": "Not ours",
+"from": "other mod",
+"units": "seen on A3 4203",
+"log": "-",
+"id": "menus-are-empty-the-connectivity-row-does"
+},
+{
+"title": "Android Auto: the map turns into a compass when a route starts",
+"cause": [
+"[likely] Another mod starts the MMI with its own start list, so our `sf_hook.jar` is never used. The stock navigation handler then takes over."
+],
+"do": [
+"Remove the other mod, restart, check that `/tmp/sf_hook.log` exists, try the route again."
+],
+"release": "",
+"status": "Open",
+"from": "other mod",
+"units": "seen on A3 5089",
+"log": "-",
+"id": "android-auto-the-map-turns-into-a"
+},
+{
+"title": "A spatial sound mod next to ours",
+"cause": [
+"[likely] It can use the same programs, folders and port as this mod. Then our install refuses, or its sound stays dead. Not tried on a unit."
+],
+"do": [
+"Use one of the two."
+],
+"release": "",
+"status": "Not ours",
+"from": "other mod",
+"units": "A3 5089",
+"log": "-",
+"id": "a-spatial-sound-mod-next-to-ours"
+}
+]
+},
+{
+"name": "Connecting",
+"items": [
+{
+"title": "The phone is found, but CarPlay or Android Auto never starts",
+"cause": [
+"[confirmed] The unit is not coded for it: `carplay=0`, `gal=0`. Bluetooth, Wi-Fi and our side are all fine.",
+"[confirmed] No FEC for it: CarPlay 00060800, Android Auto 00060900, USB 00030000 (without it both are refused). A 5092 without the first two started wireless Android Auto once they were there."
+],
+"do": [
+"5F adaptation: `Apple_DIO`, `Google_GAL` and `Smartphone_interface_for_rhmi` on, restart. Confirmed by an MHS2 user, together with the USB port below.",
+"Latest builds: Addons > Diagnosis names what is missing and has a Repair button for the coding. After an install the coding is written once by itself. Both only on MHI2 and MHI2Q; an MHS2 only in 5F. FECs are never written."
+],
+"release": "After 5.9 (Diagnosis and Repair)",
+"status": "Fixed",
+"from": "car",
+"units": "seen on 3638, 5092 and MHS2",
+"log": "#21, #53, #60",
+"id": "the-phone-is-found-but-carplay-or"
+},
+{
+"title": "Wireless Android Auto never starts on a car without a USB connection",
+"cause": [
+"[confirmed] The USB port is coded \"charging only\". Wireless Android Auto goes through the same check, so it is refused too. Solved on an MHS2 by coding the port.",
+"[confirmed] No USB hub in the car: the unit never tested our virtual phone. Fixed long ago, confirmed on the 5092."
+],
+"do": [
+"5F long coding, byte 19, bits 6-7: USB as iPod, restart. `sloginfo | grep usbInfo` must say `IPOD`. This also when the car has no USB port at all.",
+"Latest builds, MHI2 and MHI2Q: Addons > Diagnosis > Repair does the same."
+],
+"release": "5.8 (the missing hub), After 5.9 (Repair)",
+"status": "Fixed",
+"from": "car",
+"units": "all",
+"log": "#21",
+"id": "wireless-android-auto-never-starts-on-a"
+},
+{
+"title": "Android Auto starts and ends after 5 seconds, by cable and by Wi-Fi",
+"cause": [
+"[confirmed] The unit has no valid car time. Typical for a bench without a cluster. CarPlay does not care."
+],
+"do": [
+"`sloginfo | grep CAR_TIME_INVALID`. Give the unit a time, or test in the car."
+],
+"release": "",
+"status": "Not ours",
+"from": "car",
+"units": "all",
+"log": "-",
+"id": "android-auto-starts-and-ends-after-5"
+},
+{
+"title": "Wireless Android Auto worked once and never again, the cable works",
+"cause": [
+"[suspect] The remembered pairing on the phone or in the car after a drop.",
+"[suspect] The Bluetooth start or our relay."
+],
+"do": [
+"Phone and car forget each other, also in Android Auto's car list. Pair again and start wireless without the cable.",
+"If it stays: tick the wireless logs, restart, try, copy."
+],
+"release": "",
+"status": "Open",
+"from": "unknown",
+"units": "seen on 5092",
+"log": "-",
+"id": "wireless-android-auto-worked-once-and-never"
+},
+{
+"title": "The phone cannot find the car's Wi-Fi",
+"cause": [
+"[confirmed] The access point is set up but not on the air, or the Wi-Fi is off in the MMI. Our log said \"started\" although it was not."
+],
+"do": [
+"Switch the car's Wi-Fi on in the MMI.",
+"Fix: the real state is asked. At the one automatic switch-on after an install, a stopped access point is now started."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-phone-cannot-find-the-car-s"
+},
+{
+"title": "The phone joins and leaves the car's Wi-Fi every few seconds",
+"cause": [
+"[likely] Wireless CarPlay is switched off, but the iPhone still has our Wi-Fi key saved and the stock key is another one.",
+"[suspect] The MMI is at the same time a client of another Wi-Fi network (one case, gone at the next start)."
+],
+"do": [
+"Forget the car's Wi-Fi on the iPhone, or switch wireless CarPlay on again.",
+"Wireless status shows this state since 5.9."
+],
+"release": "",
+"status": "Open",
+"from": "unknown",
+"units": "QC, A3 5089",
+"log": "-",
+"id": "the-phone-joins-and-leaves-the-car"
+},
+{
+"title": "The phone is paired but does not start by itself",
+"cause": [
+"[confirmed] No saved choice. Only the phone picked last starts by itself, and ending a session in the MMI clears the choice.",
+"[confirmed] Another phone is the saved, default or primary one."
+],
+"do": [
+"Pick the phone once in the phone list. Look at Addons > Wireless > Wireless CarPlay. Since 5.9 the status row says \"pick it in the phone list\"."
+],
+"release": "",
+"status": "As designed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-phone-is-paired-but-does-not"
+},
+{
+"title": "iPhone and Android phone in the car: the iPhone drops or does not come",
+"cause": [
+"[confirmed] The Android phone was taken for the iPhone, or kept the wireless projection for itself."
+],
+"do": [
+"Update. If it comes back, switch the other phone's Bluetooth off to prove it, and send the logs."
+],
+"release": "5.8",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "iphone-and-android-phone-in-the-car"
+},
+{
+"title": "CarPlay does not start at all in one boot, a restart cures it",
+"cause": [
+"[suspect] The order at the start: the MMI asks for the CarPlay service before our receiver runs, and then never again."
+],
+"do": [
+"Copy the logs while it is stuck, before the restart.",
+"Test: start with the iPhone's Bluetooth off, switch it on after 90 seconds."
+],
+"release": "",
+"status": "Open",
+"from": "unknown",
+"units": "seen on 3346, others said \"sometimes\"",
+"log": "-",
+"id": "carplay-does-not-start-at-all-in"
+},
+{
+"title": "After a short stop the first CarPlay session ends after 10 seconds",
+"cause": [
+"[confirmed] After a warm start the car had forgotten the phone's address and did not answer its request."
+],
+"do": [
+"Update."
+],
+"release": "5.8",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "after-a-short-stop-the-first-carplay"
+},
+{
+"title": "The MMI asks for a user name and password while pairing an iPhone",
+"cause": [
+"[confirmed] The iPhone refuses the phone book until contacts are allowed for the car. The stock MMI takes that for a password request, and OK cannot be pressed."
+],
+"do": [
+"Cancel, allow contacts for the car on the iPhone, pair again.",
+"Since 5.9 the popup is answered by itself. Not seen on a car yet."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "phone",
+"units": "all",
+"log": "-",
+"id": "the-mmi-asks-for-a-user-name"
+},
+{
+"title": "The phone is listed as \"iPhone\" instead of its name after a start",
+"cause": [
+"[confirmed] The phone was faster than the MMI's phone list."
+],
+"do": [
+"Update."
+],
+"release": "5.8",
+"status": "Fixed",
+"from": "mod",
+"units": "mostly 3346",
+"log": "-",
+"id": "the-phone-is-listed-as-iphone-instead"
+},
+{
+"title": "Reverse gear right after the start: CarPlay comes late or not at all",
+"cause": [
+"[confirmed] The camera holds the screen, so our \"started\" came too late and the MMI gave up after 10 seconds."
+],
+"do": [
+"Update. Before that: disconnect and connect again."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "seen on A3 5089, same code on all",
+"log": "-",
+"id": "reverse-gear-right-after-the-start-carplay"
+},
+{
+"title": "CarPlay cannot be opened again after the parking camera",
+"cause": [
+"[confirmed] The stock MMI lends the screen twice (camera and parking popup) and gives it back once."
+],
+"do": [
+"Update. Before that: reconnect the phone."
+],
+"release": "5.8",
+"status": "To confirm",
+"from": "car",
+"units": "3638, 5092, 3346",
+"log": "-",
+"id": "carplay-cannot-be-opened-again-after-the"
+},
+{
+"title": "The MMI's own screen flashes up when leaving reverse, then CarPlay is back",
+"cause": [
+"[suspect] The screen goes back to the MMI for a moment before CarPlay gets it again. CarPlay does not disconnect."
+],
+"do": [
+"If you have it too, a video and the logs would help."
+],
+"release": "",
+"status": "Open",
+"from": "unknown",
+"units": "seen on A3 5089 (S3)",
+"log": "#55",
+"id": "the-mmi-s-own-screen-flashes-up"
+},
+{
+"title": "CarPlay is black after parking with the ignition off",
+"cause": [
+"[confirmed] The stock MMI switches the Wi-Fi off with the ignition. Our side still counted the dead session as running."
+],
+"do": [
+"Update. Before that: CarPlay off and on in the MMI."
+],
+"release": "5.8",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "carplay-is-black-after-parking-with-the"
+},
+{
+"title": "CarPlay is black on a car without a virtual cockpit",
+"cause": [
+"[confirmed] The blank picture of the touch ring stayed above the CarPlay video. Cars with a virtual cockpit dropped it by themselves."
+],
+"do": [
+"Update."
+],
+"release": "5.8",
+"status": "Fixed",
+"from": "mod",
+"units": "NVIDIA",
+"log": "-",
+"id": "carplay-is-black-on-a-car-without"
+},
+{
+"title": "A wireless CarPlay dongle on USB: connected, but a black picture",
+"cause": [
+"[suspect] We announce the cluster as a second screen. The dongle may send its picture in that size, which the stock decoder does not take.",
+"[suspect] The dongle itself. Not known whether it works on this car without the mod."
+],
+"do": [
+"Test: `touch /mnt/ota/app/altscreen_off`, restart, try the dongle. Undo with `rm`.",
+"The mod does wireless CarPlay without a dongle."
+],
+"release": "",
+"status": "Open",
+"from": "unknown",
+"units": "seen on QC",
+"log": "-",
+"id": "a-wireless-carplay-dongle-on-usb-connected"
+},
+{
+"title": "Wireless CarPlay waits while the iPhone only charges on USB",
+"cause": [
+"[confirmed] After a short drop we waited for USB CarPlay, although \"Stay on Wi-Fi\" was set."
+],
+"do": [
+"Update. Before that: unplug the phone."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "wireless-carplay-waits-while-the-iphone-only"
+},
+{
+"title": "Wireless Android Auto ends when the cable is pulled out or plugged in",
+"cause": [
+"[confirmed] The stock software takes the phone on the cable and the wireless phone for the same device. Pulling the cable ends both. It comes back by itself after some seconds.",
+"[suspect] Plugging in with \"Move to USB\": in one case USB Android Auto never started and wireless waited for it until the restart."
+],
+"do": [
+"Leave the cable in or out for the drive, or set \"Phone plugged into USB\" to Stay on Wi-Fi."
+],
+"release": "",
+"status": "Open",
+"from": "car",
+"units": "all",
+"log": "-",
+"id": "wireless-android-auto-ends-when-the-cable"
+}
+]
+},
+{
+"name": "Wi-Fi link",
+"items": [
+{
+"title": "Wireless sound breaks up in a rhythm, the cable is fine",
+"cause": [
+"[likely] The MMI's own Wi-Fi client keeps searching for saved networks. It shares one radio with the access point. On the A3: gaps of 1.1 or 1.7 seconds about every 7. On the QC unit the searches are in the log, but they do not explain all losses.",
+"[suspect] The phone searches for Wi-Fi: location scanning, dual Wi-Fi.",
+"[suspect] A crowded channel 6, or Bluetooth on the same radio.",
+"[suspect] The MMI's mobile data (SIM) keeps trying to connect. One 3346 user switched it off and the stutter was gone. No logs.",
+"[suspect] 3346 with a Galaxy S24 Ultra, no rhythm: the whole stream from the phone slows down, sound and cluster map together (9 - 17 pictures a second in place of 27 - 30), on channel 6 and 11. Nothing is lost inside the car. Car radio, phone or air is not known."
+],
+"do": [
+"Delete all saved Wi-Fi networks in the MMI's client list, untick \"connect to personal hotspot\", restart. The latest builds show such a network on Addons > Diagnosis, step Car Wi-Fi.",
+"Switch the MMI's mobile data off for a test. Test also parked with the engine on, 10 minutes.",
+"Proof while it stutters: `slay wpa_supplicant`. Better at once = found. A restart brings it back.",
+"Then try `WCP_CHANNEL=1` or `11` in `/mnt/ota/app/wcp.conf` (CarPlay), and switch other phones' Bluetooth off."
+],
+"release": "",
+"status": "Open",
+"from": "radio",
+"units": "A3 5089 and 3346 (Android Auto), QC and 3346 (CarPlay)",
+"log": "#22, #65",
+"id": "wireless-sound-breaks-up-in-a-rhythm"
+},
+{
+"title": "Wireless CarPlay connects, then drops after seconds or minutes",
+"cause": [
+"[suspect] The MMI is a client of another Wi-Fi network, maybe on another channel. Our other phone stalled at the same time, with full signal.",
+"[suspect] A second phone on Bluetooth that keeps trying Android Auto.",
+"[suspect] Our patched Wi-Fi driver. Not ruled out."
+],
+"do": [
+"Take the MMI off the other network, restart, 10 minutes of music. Then the second phone off. Then `Smartphone.sh restorewifi` (back with `patchwifi`)."
+],
+"release": "",
+"status": "Open",
+"from": "radio",
+"units": "seen on 3638",
+"log": "-",
+"id": "wireless-carplay-connects-then-drops-after-seconds"
+}
+]
+},
+{
+"name": "Sound and calls",
+"items": [
+{
+"title": "Music, Siri and calls stay on the iPhone, everything else works",
+"cause": [
+"[confirmed] iOS 18 refuses our list of sound formats when PCM is in it, and then opens no sound stream at all. iOS 27 accepts the old list."
+],
+"do": [
+"Update to 5.9. Confirmed on our units with iOS 18.6.2. If it stays with 18.7, please report it."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "all, wireless, iOS 18.6 and 18.7",
+"log": "-",
+"id": "music-siri-and-calls-stay-on-the"
+},
+{
+"title": "No sound after connecting, Radio and back to CarPlay cures it",
+"cause": [
+"[confirmed] The iPhone was already playing and asked for the sound before we had told the MMI that the session runs. The request was lost."
+],
+"do": [
+"Update. Before that: Radio and back."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "seen on A3 5089, same code on all",
+"log": "-",
+"id": "no-sound-after-connecting-radio-and-back"
+},
+{
+"title": "The other side does not hear the driver",
+"cause": [
+"[confirmed] Our relay did not learn where the iPhone wanted the microphone, often after a navigation prompt just before the call. Siri still worked.",
+"[suspect] A bench without a microphone looks the same."
+],
+"do": [
+"Update. Then `grep microphone /tmp/wcphook.log`: a `microphone to` line and a peak level in the thousands while talking."
+],
+"release": "5.8.2",
+"status": "To confirm",
+"from": "mod",
+"units": "seen on A3 5089 and 3638, wireless",
+"log": "-",
+"id": "the-other-side-does-not-hear-the"
+},
+{
+"title": "One call without sound from the speaker, the next one is fine",
+"cause": [
+"[confirmed] The call's stream was registered about half a second too late."
+],
+"do": [
+"Update."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "seen on 3346, wireless",
+"log": "-",
+"id": "one-call-without-sound-from-the-speaker"
+},
+{
+"title": "The sound goes to the phone when the iPhone is plugged in during wireless CarPlay",
+"cause": [
+"[confirmed] The stock software turns every iPhone on USB into an iPod source, and the iPhone moves its sound to the cable."
+],
+"do": [
+"Update."
+],
+"release": "5.8.2",
+"status": "Fixed",
+"from": "car",
+"units": "all, with \"Stay on Wi-Fi\"",
+"log": "-",
+"id": "the-sound-goes-to-the-phone-when"
+},
+{
+"title": "A second call right after the first: no sound, then CarPlay ends",
+"cause": [
+"[confirmed] Our own sound guard cleaned up the first call's microphone too early."
+],
+"do": [
+"Update."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "3346, 3347",
+"log": "-",
+"id": "a-second-call-right-after-the-first"
+},
+{
+"title": "No sound after a diagnostic session",
+"cause": [
+"[confirmed] The tester stops the unit's sound manager for about 3 seconds, and the stock software does not bring the media sound back."
+],
+"do": [
+"Update. Before that: change the source."
+],
+"release": "5.8",
+"status": "Fixed",
+"from": "car",
+"units": "all",
+"log": "-",
+"id": "no-sound-after-a-diagnostic-session"
+},
+{
+"title": "A call while AirPlay mirrors the iPhone stays on the iPhone",
+"cause": [
+"[likely] iOS prefers the mirroring for the sound and opens no CarPlay sound for the call."
+],
+"do": [
+"Stop mirroring for the call."
+],
+"release": "",
+"status": "Open",
+"from": "phone",
+"units": "seen on 3638 and 3346",
+"log": "-",
+"id": "a-call-while-airplay-mirrors-the-iphone"
+}
+]
+},
+{
+"name": "Cluster map and route",
+"items": [
+{
+"title": "The phone map on the cluster freezes or breaks up after a while",
+"cause": [
+"[confirmed] One lost piece of video, and nobody asked the phone for a fresh picture. Fixed in 5.8.",
+"[likely] The NVIDIA decoder was busy and we dropped the piece. After 20 repairs we stopped asking (seen with Yanosik after half an hour)."
+],
+"do": [
+"Update. By hand, CarPlay: `touch /tmp/cpproxy_kf` asks for a fresh picture."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-phone-map-on-the-cluster-freezes"
+},
+{
+"title": "Android Auto: the cluster map goes away and comes back every few seconds",
+"cause": [
+"[confirmed] A map that stands still sends no pictures. Our watch took that for a frozen map. Only in an older test build."
+],
+"do": [
+"Use 5.9."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "seen on 3638",
+"log": "-",
+"id": "android-auto-the-cluster-map-goes-away"
+},
+{
+"title": "The cluster is black with the satellite map when a route starts",
+"cause": [
+"[confirmed] Our route view only holds the standard map, not the satellite one."
+],
+"do": [
+"Set the cluster map type to Standard. The fix is in the 3638 pack; the other trains are open."
+],
+"release": "5.9 (3638 only)",
+"status": "Open",
+"from": "mod",
+"units": "all but 3638",
+"log": "-",
+"id": "the-cluster-is-black-with-the-satellite"
+},
+{
+"title": "A black rectangle over the cluster map, top left",
+"cause": [
+"[likely] The navigation's own route tile was made but never drawn in that boot, and we kept it on the screen."
+],
+"do": [
+"Update. Good on our A3.",
+"Check: `sloginfo | grep \"window 20\"`. Two lines (buffers and first swap) = not this."
+],
+"release": "5.8.2",
+"status": "To confirm",
+"from": "mod",
+"units": "A3 5089, 5107",
+"log": "-",
+"id": "a-black-rectangle-over-the-cluster-map"
+},
+{
+"title": "The cluster stays on \"Initialising navigation system\"",
+"cause": [
+"[confirmed] 3346: we hid the stock map before it had reported ready.",
+"[likely] 5092: the unit's own code 023000ee was not right. The user wrote it again and the map stayed."
+],
+"do": [
+"Update. One 3346 user still has it with 5.9. Logs are welcome.",
+"Check that the built-in map itself works on the cluster."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "3346, 5092",
+"log": "#25, #44, #47",
+"id": "the-cluster-stays-on-initialising-navigation-system"
+},
+{
+"title": "Colour DIS: compass, stock map or a black area instead of the phone map",
+"cause": [
+"[confirmed] The phone map was only made for the virtual cockpit. At a route's end we also told the DIS to show its compass.",
+"[confirmed] Route guidance on cluster is on: then the DIS shows the guidance and not the map.",
+"[likely] 3346 with 5.9: the stock map is gone too, also with the cluster map part switched off."
+],
+"do": [
+"3638 from 5.8.2. 5092, 5087, the NVIDIA units and the MHS2 need a version after 5.9.",
+"Cluster map to Smartphone and Route guidance on cluster to off."
+],
+"release": "5.8.2 (3638), After 5.9 (others)",
+"status": "Fixed",
+"from": "mod",
+"units": "cars without a virtual cockpit (MOST colour DIS)",
+"log": "#41, #46, #48, #49",
+"id": "colour-dis-compass-stock-map-or-a"
+},
+{
+"title": "Colour DIS: a green picture",
+"cause": [
+"[confirmed] The unit can send only one picture layer to this cluster, and we gave it two."
+],
+"do": [
+"Update to a version after 5.9. Before that: Addons > Modules > Phone map on the cluster off, restart (from the cause, not tried).",
+"Never send a picture of another size to this cluster by hand. It broke until the cluster was restarted."
+],
+"release": "After 5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "NVIDIA with a MOST colour DIS",
+"log": "-",
+"id": "colour-dis-a-green-picture"
+},
+{
+"title": "Colour DIS: the call screen stays after hanging up",
+"cause": [
+"[confirmed] We sent the call's steps too quickly one after another, and the DIS kept an old one."
+],
+"do": [
+"3638 from 5.8.2, 3346 and 3347 after 5.9."
+],
+"release": "5.8.2 (3638), After 5.9 (3346, 3347)",
+"status": "Fixed",
+"from": "mod",
+"units": "cars with a MOST colour DIS",
+"log": "-",
+"id": "colour-dis-the-call-screen-stays-after"
+},
+{
+"title": "The turn card or arrival time is hidden under a dial or the bottom bar",
+"cause": [
+"[confirmed] The phone places them by the free area we tell it, and that area differs by car and cluster view."
+],
+"do": [
+"Addons > Cluster > Turn card position. Fine tuning with the cluster editor (5.9)."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-turn-card-or-arrival-time-is"
+},
+{
+"title": "The arrival time is missing",
+"cause": [
+"[confirmed] Our own route guidance is on. The phone's card and arrival time are then switched off on purpose.",
+"[likely] Apple Maps and Google Maps show none with the card in the Centre.",
+"[suspect] Waze in the Centre: missing sometimes. Open."
+],
+"do": [
+"Turn card position Left or Right, or Route guidance on cluster to Smartphone."
+],
+"release": "",
+"status": "As designed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-arrival-time-is-missing"
+},
+{
+"title": "The car on the map is not in the middle of the cluster",
+"cause": [
+"[confirmed] The phone centres the car in the space beside the turn card. Waze also sends no route data, so our correction did not start."
+],
+"do": [
+"Update."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-car-on-the-map-is-not"
+},
+{
+"title": "No cover art on the cluster",
+"cause": [
+"[confirmed] 3638: the stock software hands over the composer as the artist and leaves a stray character in the title, so the picture did not match the song.",
+"[confirmed] A3: the stock software sends no track data in wireless sessions, the media tab stays on \"Loading...\".",
+"[likely] After a call the stock player deletes the picture file. The log is right since the fix; the look at the cluster is missing."
+],
+"do": [
+"Update. A large cover over a slow link can take 15 seconds."
+],
+"release": "5.9 (A3: 5.8)",
+"status": "Fixed",
+"from": "car",
+"units": "3638, A3 5089",
+"log": "-",
+"id": "no-cover-art-on-the-cluster"
+},
+{
+"title": "Recent calls and favourites are missing in the cluster's phone tab",
+"cause": [
+"[confirmed] NVIDIA with CarPlay by cable: a waiting wireless program and the cable's one pushed each other off the same connection, 37 times a second. Route guidance and cover art suffered too.",
+"[confirmed] A3 5089: the cluster never asks for the lists. The same with stock software."
+],
+"do": [
+"Update. On the A3 compare with stock before looking further."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "3346 and other NVIDIA units, A3 5089",
+"log": "-",
+"id": "recent-calls-and-favourites-are-missing-in"
+},
+{
+"title": "The Audi navigation is ready only after one or two minutes",
+"cause": [
+"[confirmed] The stock software gives the navigation 60 seconds and starts it again from zero when it needs longer. It needed 55 to 60 in every boot.",
+"[likely] Old data in the unit. One user cleared several storage areas (cover cache, logbook, jukebox) with the tester's basic settings, and the delay was gone. Clearing the navigation database alone or new firmware did not help.",
+"[suspect] A phone connecting during the start adds the last second."
+],
+"do": [
+"Clear these areas in 5F and restart.",
+"If it stays, test: 3 starts with and 3 without the phone, with the add-on off (`sf_disable` on a card). Compare `sloginfo | grep NavSDK`."
+],
+"release": "",
+"status": "Not ours",
+"from": "car",
+"units": "seen on A3 5089",
+"log": "#20",
+"id": "the-audi-navigation-is-ready-only-after"
+}
+]
+},
+{
+"name": "Touchpad, keys and menu",
+"items": [
+{
+"title": "Touchpad mode is Cursor, but there is no ring",
+"cause": [
+"[confirmed] The mode counts from the next connection of the phone.",
+"[confirmed] 3346: the MMI started with the iPhone on the cable, and the ring's part decided too early."
+],
+"do": [
+"Disconnect and connect once. Update for the second cause."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "touchpad-mode-is-cursor-but-there-is"
+},
+{
+"title": "Console keys do nothing",
+"cause": [
+"[confirmed] The keys are off by default.",
+"[confirmed] Android Auto in a boot without an iPhone: our part waited for CarPlay first. The touchpad stayed a D-pad too.",
+"[confirmed] 3346: CarPlay connected but never opened."
+],
+"do": [
+"Addons > Controls > Console keys. Update for the others."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "console-keys-do-nothing"
+},
+{
+"title": "The Addons menu is empty",
+"cause": [
+"[confirmed] The screen changed while a sub page was open.",
+"[confirmed] Another mod on the unit, see \"Menus are empty\"."
+],
+"do": [
+"Update. Before that: restart, and leave sub pages with BACK."
+],
+"release": "5.8",
+"status": "Fixed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-addons-menu-is-empty"
+},
+{
+"title": "Handwriting: only one letter is deleted, or Apple Maps takes none",
+"cause": [
+"[confirmed] The iPhone takes only the last letter back, however often the car sends delete.",
+"[confirmed] Apple Maps takes no handwriting, also with the stock touchpad mode."
+],
+"do": [
+"Use the delete key of the phone's keyboard."
+],
+"release": "",
+"status": "Not ours",
+"from": "phone",
+"units": "all",
+"log": "-",
+"id": "handwriting-only-one-letter-is-deleted-or"
+}
+]
+},
+{
+"name": "Messages on the MMI",
+"items": [
+{
+"title": "\"Mobile phone still in the vehicle\" although it is in the pocket",
+"cause": [
+"[confirmed] The stock software knows only the cable: an active session means a phone in the car.",
+"[likely] 3346, 3347: our filter learnt too late that the phone is on Wi-Fi.",
+"[suspect] The phone really lies on the charging pad."
+],
+"do": [
+"Update."
+],
+"release": "5.8, 5.9 (3346, 3347)",
+"status": "To confirm",
+"from": "car",
+"units": "all, last seen on 3346",
+"log": "-",
+"id": "mobile-phone-still-in-the-vehicle-although"
+},
+{
+"title": "\"Traffic sign recognition limited\" a few minutes after the start",
+"cause": [
+"[likely] The sign data comes from the car's own navigation, not from the mod."
+],
+"do": [
+"Check that the built-in map works and knows where the car is."
+],
+"release": "",
+"status": "Not ours",
+"from": "car",
+"units": "seen on 3346",
+"log": "#67",
+"id": "traffic-sign-recognition-limited-a-few-minutes"
+},
+{
+"title": "A note about the data connection or hotspot with every phone",
+"cause": [
+"[confirmed] The stock software reports every device on the car's hotspot."
+],
+"do": [
+"Addons > Wireless > Data connection note: Off, or Off for phones."
+],
+"release": "5.8.2",
+"status": "Fixed",
+"from": "car",
+"units": "all",
+"log": "-",
+"id": "a-note-about-the-data-connection-or"
+},
+{
+"title": "A black strip or panel beside the parking sensors over CarPlay",
+"cause": [
+"[confirmed] The trimmed picture was missing in every pack. That is the strip at the edge.",
+"[confirmed] The dark panel itself is the stock picture."
+],
+"do": [
+"Update. If it is still there, send a photo."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "a-black-strip-or-panel-beside-the"
+}
+]
+},
+{
+"name": "AirPlay and YouTube (experimental)",
+"items": [
+{
+"title": "AirPlay: no picture at the first try",
+"cause": [
+"[likely] With CarPlay's main picture running, the iPhone does not start the mirroring picture."
+],
+"do": [
+"Connect a second time. Since 5.9 the first try works when CarPlay's page is not open."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "phone",
+"units": "all",
+"log": "-",
+"id": "airplay-no-picture-at-the-first-try"
+},
+{
+"title": "AirPlay: sound in the car, but the picture is black",
+"cause": [
+"[likely] AirPlay and CarPlay use the same video part of the MMI. With both running, one stays black."
+],
+"do": [
+"Do not use both at the same time for now: end CarPlay, then start the mirroring."
+],
+"release": "",
+"status": "As designed",
+"from": "mod",
+"units": "seen on 3346 with 5.9",
+"log": "#67",
+"id": "airplay-sound-in-the-car-but-the"
+},
+{
+"title": "CarPlay is black after AirPlay or YouTube",
+"cause": [
+"[confirmed] The iPhone passes over the first request for its picture after a mirroring.",
+"[confirmed] 3346: one video layer, and the other program still held it."
+],
+"do": [
+"Leave CarPlay and open it again. Update."
+],
+"release": "5.9",
+"status": "Fixed",
+"from": "mod",
+"units": "all, mostly 3346",
+"log": "-",
+"id": "carplay-is-black-after-airplay-or-youtube"
+},
+{
+"title": "YouTube: some clips cannot be played",
+"cause": [
+"[likely] Without an account YouTube offers some clips only in a protected format, which we do not have."
+],
+"do": [
+"Sign in."
+],
+"release": "",
+"status": "Not ours",
+"from": "phone",
+"units": "all",
+"log": "-",
+"id": "youtube-some-clips-cannot-be-played"
+},
+{
+"title": "YouTube goes black as soon as the car drives",
+"cause": [
+"[confirmed] A pack that had been cut down to YouTube only. The full pack does not stop the video; checked while driving on the 3638.",
+"[suspect] The car's own video block while driving.",
+"[suspect] A weak internet connection on the road."
+],
+"do": [
+"Install the full, unchanged pack and try again. Changed packs get no support."
+],
+"release": "",
+"status": "Not ours",
+"from": "other mod",
+"units": "two users with a 5092",
+"log": "#59, #63",
+"id": "youtube-goes-black-as-soon-as-the"
+},
+{
+"title": "YouTube and AirPlay are missing on the MHS2",
+"cause": [
+"[confirmed] Two processor cores in place of four: too weak for YouTube beside CarPlay and the cluster map."
+],
+"do": [
+"Nothing. Not planned."
+],
+"release": "",
+"status": "As designed",
+"from": "car",
+"units": "MHS2",
+"log": "#41, #64",
+"id": "youtube-and-airplay-are-missing-on-the"
+},
+{
+"title": "YouTube says \"engine missing\" or does not start",
+"cause": [
+"[confirmed] A pack without the YouTube engine.",
+"[confirmed] No internet at the start.",
+"[suspect] The last run still holds its port. A restart frees it."
+],
+"do": [
+"Use the pack from the project page, check the internet, restart."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "3638, 3346",
+"log": "-",
+"id": "youtube-says-engine-missing-or-does-not"
+},
+{
+"title": "YouTube has a picture but no sound",
+"cause": [
+"[confirmed] After Android Auto the amplifier still listened to Android Auto's input.",
+"[confirmed] CarPlay or Android Auto has the sound."
+],
+"do": [
+"Radio and back, or pause the phone's music. Update."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "youtube-has-a-picture-but-no-sound"
+},
+{
+"title": "The MMI becomes slow, hangs or restarts while YouTube runs",
+"cause": [
+"[confirmed] Two parts of the player woke each other without end when there was nothing to play. Fixed and seen good on the 3638.",
+"[likely] 3346: the log filled the memory at a clip change."
+],
+"do": [
+"Update. On an older version end YouTube with BACK held."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "3638, 3346",
+"log": "-",
+"id": "the-mmi-becomes-slow-hangs-or-restarts"
+}
+]
+},
+{
+"name": "Logs",
+"items": [
+{
+"title": "The logs do not show the fault",
+"cause": [
+"[confirmed] The switches were ticked after the fault, or the unit was restarted before copying.",
+"[confirmed] The times look wrong: the unit's clock often starts at 1970. `index.txt` gives the car's time beside it."
+],
+"do": [
+"Addons > Logging: tick the logs, restart, repeat the fault, Copy logs to SD card before the next restart. Tick \"Copy without private data\" before sending them on.",
+"Before you post logs in public: `pps.txt` in the crash archives may still hold the car's position. Delete it."
+],
+"release": "",
+"status": "As designed",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "the-logs-do-not-show-the-fault"
+},
+{
+"title": "No saved logs after ignition off",
+"cause": [
+"[confirmed] The save wanted a folder in `/tmp`, which the QC unit does not allow, and the disk was read-only."
+],
+"do": [
+"Update. Until it is confirmed, copy the logs by the menu."
+],
+"release": "5.9",
+"status": "To confirm",
+"from": "mod",
+"units": "all",
+"log": "-",
+"id": "no-saved-logs-after-ignition-off"
+}
+]
+}
+],
+"rules": [
+[
+"Start with Addons > Diagnosis",
+"In the latest builds. It looks at ten steps from the coding to the cluster map and names the first thing in the way, with what to do. On 5.9 look at Addons > Wireless > Wireless status."
+],
+[
+"Check the car before the mod",
+"Missing coding, a missing FEC or a USB port coded \"charging only\" each block CarPlay or Android Auto, even when every part of the mod runs."
+],
+[
+"Stock software only",
+"Leftovers of another mod cause many strange faults. Packs that somebody cut down or changed count as another mod too."
+],
+[
+"Try the cable",
+"Cable good and wireless bad points to the Wi-Fi, the wireless sound or the phone. Both bad points to coding, the car's time or another mod."
+],
+[
+"One radio for everything",
+"The car's Wi-Fi, its own search for networks and Bluetooth share one radio. CarPlay, AirPlay and YouTube share one sound channel. If something stops \"sometimes\", look for the second user first."
+],
+[
+"Change one thing at a time",
+"One phone, one setting, then a few minutes of music. Otherwise a better result explains nothing."
+]
+],
+"ask": [
+"Your train, and the version from Addons > About.",
+"The phone, and its iOS or Android version.",
+"Cable, wireless, or both?",
+"Virtual cockpit, colour FIS, or no cluster map?",
+"Is another mod on the unit, or was there ever one?",
+"Every time, only after a cold start, only after a call, only while driving?",
+"Is the MMI connected to another Wi-Fi network, or has it saved ones?",
+"What brings it back: a restart, Radio and back, a new pairing?",
+"The logs: switch them on, restart, repeat the fault, and copy them before the next restart. Logs are lost at a restart.",
+"With a latest build: a photo of Addons > Diagnosis."
+],
+"checks": [
+[
+"The mod's own check",
+"`sh /mnt/ota/app/Smartphone.sh check`",
+"no failures"
+],
+[
+"Another mod",
+"`sh /mnt/ota/app/Smartphone.sh foreign`",
+"nothing found"
+],
+[
+"CarPlay and Android Auto coded",
+"`sloginfo | grep appCodingInfo`",
+"`carplay=1`, `gal=1`"
+],
+[
+"FEC there (the last line counts, at the start all are DENIED)",
+"`sloginfo | grep appFecInfo | tail -n 1`",
+"`usb`, `carplay`, `gal` = `GRANTED`"
+],
+[
+"USB port coded",
+"`sloginfo | grep usbInfo`",
+"`coding=IPOD` or `USB_FULL` (CarPlay: `IPOD`)"
+],
+[
+"Car time valid for Android Auto",
+"`sloginfo | grep CAR_TIME_INVALID`",
+"nothing"
+],
+[
+"Access point on the air",
+"`/mnt/app/armle/sbin/uaputl sys_cfg_bss_status`",
+"`started`"
+],
+[
+"The iPhone opened a sound stream",
+"`grep \"SETUP audio stream\" /tmp/wcphook.log`",
+"a line for each sound"
+],
+[
+"Sound packets lost",
+"`grep \"last 500 packets\" /tmp/wcphook.log`",
+"the totals do not grow"
+]
+]
+};
+const $=i=>document.getElementById(i);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const ST=[['Open','open','No fix yet'],['To confirm','check','Fix built, unit result missing or incomplete'],['Fixed','fixed','Confirmed on a unit'],['As designed','other','Works as made'],['Not ours','other','Car, phone or another mod']];
+const col=s=>'var(--'+ST.find(x=>x[0]===s)[1]+')';
+const all=D.areas.flatMap(a=>a.items);
+const n=s=>all.filter(x=>x.status===s).length;
+$('lead').textContent=`${all.length} symptoms from users and our own test units, with every cause we have met so far and what to do. ${n('Open')} have no fix yet, ${n('To confirm')} have one that still needs a result from a unit.`;
+const max=Math.max(...D.areas.map(a=>a.items.length));
+const G=[['open',['Open'],'Open'],['check',['To confirm'],'To confirm'],['fixed',['Fixed'],'Fixed'],['other',['As designed','Not ours'],'As designed or not ours']];
+$('bars').innerHTML=D.areas.map((a,i)=>`<button class="bar" data-a="${i}"><span>${esc(a.name)}</span><span class="seg">`+G.map(([c,s])=>{const k=a.items.filter(x=>s.includes(x.status)).length;return k?`<i style="width:${k/max*100}%;background:var(--${c})">${k}</i>`:''}).join('')+'</span></button>').join('');
+$('key').innerHTML=G.map(g=>`<span style="--c:var(--${g[0]})">${g[2]}</span>`).join('');
+$('fs').innerHTML='<option value="">Any state</option>'+ST.map(s=>`<option>${s[0]}</option>`).join('');
+$('ff').innerHTML='<option value="">Any origin</option>'+[...new Set(all.map(x=>x.from))].map(f=>`<option value="${f}">From: ${f}</option>`).join('');
+const cause=c=>{const m=c.match(/^\[(\w+)\]\s*(.*)$/);return m?`<li><span class="tag ${m[1]}">${m[1][0].toUpperCase()+m[1].slice(1)}:</span> ${fmt(m[2])}</li>`:`<li>${fmt(c)}</li>`};
+$('list').innerHTML=D.areas.map((a,i)=>`<section id="area-${i}"><h2 class="area">${esc(a.name)}</h2>`+a.items.map(x=>`<details id="${x.id}"><summary><h3>${esc(x.title)}</h3><span class="st" style="--c:${col(x.status)}">${x.status}</span></summary><div class="body"><div><h4>Possible causes</h4><ul>${x.cause.map(cause).join('')}</ul></div><div><h4>What to do</h4><ul>${x.do.map(d=>`<li>${fmt(d)}</li>`).join('')}</ul></div><div class="facts"><span><b>Units:</b> ${esc(x.units)}</span><span><b>From:</b> ${x.from}</span>${x.release?`<span><b>Fix in:</b> ${esc(x.release)}</span>`:''}${x.log==='-'?'':`<span><b>Reports:</b> ${x.log.replace(/#(\d+)/g,'<a href="https://github.com/congobg/Audi_WiFi_SmartPhone_AltScreen/issues/$1">#$1</a>')}</span>`}</div></div></details>`).join('')+'</section>').join('');
+$('rl').innerHTML=D.rules.map(r=>`<div><h3>${esc(r[0])}</h3><p>${fmt(r[1])}</p></div>`).join('');
+$('ql').innerHTML=D.ask.map(q=>`<li>${fmt(q)}</li>`).join('');
+$('ck').innerHTML=D.checks.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join('')}</tr>`).join('');
+const text=new Map(all.map(x=>[x.id,JSON.stringify(x).toLowerCase()]));
+const filter=()=>{const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),s=$('fs').value,f=$('ff').value;let k=0;
+D.areas.forEach((a,i)=>{let m=0;a.items.forEach(x=>{const ok=(!s||x.status===s)&&(!f||x.from===f)&&w.every(t=>text.get(x.id).includes(t));$(x.id).hidden=!ok;if(ok)m++});$('area-'+i).hidden=!m;k+=m});
+$('count').textContent=k===all.length?'Open a line for its causes.':`${k} of ${all.length} symptoms`;$('none').hidden=k>0};
+for(const i of['q','fs','ff'])$(i).addEventListener('input',filter);
+const clear=()=>{$('q').value=$('fs').value=$('ff').value='';filter()};
+$('clear').addEventListener('click',clear);
+$('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b){clear();$('area-'+b.dataset.a).scrollIntoView()}});
+const go=()=>{const e=$(location.hash.slice(1));if(e&&e.tagName==='DETAILS'){clear();e.open=true;e.scrollIntoView()}};
+addEventListener('hashchange',go);filter();go();
+}
+</script>
+</body>
+</html>

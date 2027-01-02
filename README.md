@@ -58,6 +58,7 @@ Thank you for understanding! 🙏
 - **[VC area tuner](docs/VC_AREA_TOOL.md)**: move the phone's turn card and arrival time on the virtual cockpit, on your computer.
 - **[Cluster editor (Expert mode)](docs/EXPERT_MODE.md)**: the same on the MMI itself.
 - **[Cluster config files](docs/cluster_cfg.md)**: every key of `cp_cluster.cfg` and `aa_cluster720.cfg`.
+- **[Lessons learned](https://congobg.github.io/Audi_WiFi_SmartPhone_AltScreen/lessons.html)**: known problems with their possible causes and what to do. Please look here before you open an issue.
 - **[Logging](docs/LOGGING_v5.9.md)**: how to collect logs and send them with a bug report. For 5.8.2 and older: [Logging](docs/LOGGING.md).
 - **[Changelog](docs/ChangeLog.md)**: history of the most significant changes.
 - **[Since 5.9](#-since-59-in-the-latest-builds)**: what the latest builds add, with the Diagnosis page and the coding at install.
